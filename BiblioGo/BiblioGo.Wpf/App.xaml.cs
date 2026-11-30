@@ -2,6 +2,7 @@
 using System.Windows;
 using BiblioGo.Application;
 using BiblioGo.Infrastructure;
+using BiblioGo.Wpf.ViewModels;
 using BiblioGo.Wpf.Views;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -85,7 +86,10 @@ namespace BiblioGo.Wpf
             services.AddTransient<BookSearchByAuthorWindow>();
             services.AddTransient<BookDetailsWindow>();
             services.AddTransient<SimilarBooksWindow>();
+            services.AddTransient<LibraryBooksViewModel>();
             services.AddTransient<LibraryBooksWindow>();
+            services.AddTransient<BookSearchByDescriptionViewModel>();
+            services.AddTransient<BookSearchByDescriptionWindow>();
             services.AddTransient<RegistrationWindow>();
             services.AddTransient<LoginWindow>();
             services.AddTransient<BookCopyWriteOffWindow>();

@@ -270,6 +270,10 @@
                             Content="Пошук за автором"
                             Style="{StaticResource QuickActionButton}"
                             Click="BookSearchByAuthorButton_Click"/>
+                        <Button x:Name="BookSearchByDescriptionButton"
+                            Content="Пошук за описом"
+                            Style="{StaticResource QuickActionButton}"
+                            Click="BookSearchByDescriptionButton_Click"/>
                         <Button x:Name="BookDetailsButton"
                             Content="Інформація про книгу"
                             Style="{StaticResource QuickActionButton}"
