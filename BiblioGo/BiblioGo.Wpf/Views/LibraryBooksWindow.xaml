@@ -1,26 +1,45 @@
 <Window x:Class="BiblioGo.Wpf.Views.LibraryBooksWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:BiblioGo.Wpf.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:LibraryBooksViewModel}"
         Title="Книги, доступні в бібліотеці" Height="520" Width="760"
         WindowStartupLocation="CenterOwner"
-        FocusManager.FocusedElement="{Binding ElementName=LibraryComboBox}"
-        Loaded="Window_Loaded">
+        FocusManager.FocusedElement="{Binding ElementName=LibraryComboBox}">
+    <!-- MVVM: дані та стан беруться з LibraryBooksViewModel через Binding, кнопка працює через Command -->
     <DockPanel Margin="15">
         <StackPanel DockPanel.Dock="Top">
             <TextBlock Text="Бібліотека:" FontWeight="Bold" Margin="0,0,0,5"/>
             <DockPanel>
-                <Button x:Name="ShowButton" DockPanel.Dock="Right" Content="Показати книги" Margin="10,0,0,0" Padding="15,3"
-                        IsDefault="True" Click="ShowButton_Click"/>
+                <!-- Command: кнопка неактивна, поки бібліотеку не обрано або поки триває пошук -->
+                <Button DockPanel.Dock="Right" Content="Показати книги" Margin="10,0,0,0" Padding="15,3"
+                        IsDefault="True" Command="{Binding ShowBooksCommand}"/>
                 <ComboBox x:Name="LibraryComboBox" Height="25" VerticalContentAlignment="Center"
-                          DisplayMemberPath="Name" SelectedValuePath="Id"
-                          SelectionChanged="LibraryComboBox_SelectionChanged"/>
+                          ItemsSource="{Binding Libraries}"
+                          SelectedItem="{Binding SelectedLibrary}"
+                          DisplayMemberPath="Name"/>
             </DockPanel>
         </StackPanel>
 
-        <TextBlock x:Name="StatusTextBlock" DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" FontWeight="SemiBold"
+                   Text="{Binding StatusMessage}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="Black"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding HasError}" Value="True">
+                            <Setter Property="Foreground" Value="Red"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
 
-        <DataGrid x:Name="BooksDataGrid" Margin="0,10,0,0" AutoGenerateColumns="False" IsReadOnly="True"
-                  HeadersVisibility="Column">
+        <DataGrid Margin="0,10,0,0" AutoGenerateColumns="False" IsReadOnly="True"
+                  HeadersVisibility="Column" ItemsSource="{Binding Books}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="2*"/>
                 <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="*"/>

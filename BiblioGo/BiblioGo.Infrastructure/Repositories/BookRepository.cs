@@ -187,6 +187,21 @@ namespace BiblioGo.Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
         }
 
+        // Use case «Знайти книгу за ключовим словом в описі» (PostgreSQL ILIKE — без урахування регістру)
+        public async Task<IReadOnlyList<Book>> SearchByDescriptionAsync(string keyword, CancellationToken cancellationToken = default)
+        {
+            var pattern = $"%{EscapeLikePattern(keyword)}%";
+
+            await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
+
+            return await context.Books
+                .AsNoTracking()
+                .Where(book => EF.Functions.ILike(book.Description, pattern))
+                .OrderBy(book => book.Title)
+                .ThenBy(book => book.Id)
+                .ToListAsync(cancellationToken);
+        }
+
         // Use case 8: книга за ідентифікатором
         public async Task<Book?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
