@@ -153,6 +153,13 @@ namespace BiblioGo.Wpf
             bookSearchByAuthorWindow.Show();
         }
 
+        private void BookSearchByDescriptionButton_Click(object sender, RoutedEventArgs e)
+        {
+            var bookSearchByDescriptionWindow = _serviceProvider.GetRequiredService<BookSearchByDescriptionWindow>();
+            bookSearchByDescriptionWindow.Owner = this;
+            bookSearchByDescriptionWindow.Show();
+        }
+
         private void BookDetailsButton_Click(object sender, RoutedEventArgs e)
         {
             var bookDetailsWindow = _serviceProvider.GetRequiredService<BookDetailsWindow>();

@@ -33,6 +33,9 @@ namespace BiblioGo.Application.Interfaces
         // Use case 3: пошук за автором (входження підрядка без урахування регістру)
         Task<IReadOnlyList<Book>> SearchByAuthorAsync(string author, CancellationToken cancellationToken = default);
 
+        // Use case «Знайти книгу за ключовим словом в описі»: книги, в описі яких є слово (без урахування регістру)
+        Task<IReadOnlyList<Book>> SearchByDescriptionAsync(string keyword, CancellationToken cancellationToken = default);
+
         // Для випадайок: усі книги, відсортовані за назвою та автором
         Task<IReadOnlyList<Book>> GetAllAsync(CancellationToken cancellationToken = default);
 

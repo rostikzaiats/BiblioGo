@@ -22,6 +22,8 @@ namespace BiblioGo.Application.Books.Services
         public const int MinCatalogYear = 1000;
         public const int MaxPopularBooksTop = 50;
         public const int MaxSimilarBooksTop = 20;
+        public const int MinSearchKeywordLength = 3;
+        public const int MaxSearchKeywordLength = 100;
 
         private readonly IBookRepository _bookRepository;
         private readonly IBookCopyRepository _bookCopyRepository;
@@ -78,6 +80,27 @@ namespace BiblioGo.Application.Books.Services
             var books = await _bookRepository.SearchByAuthorAsync(searchAuthor, cancellationToken);
 
             _logger.LogInformation("Found {BookCount} book(s) by author {Author}", books.Count, searchAuthor);
+
+            return Result.Success(books);
+        }
+
+        // Use case «Знайти книгу за ключовим словом в описі»: наприклад, «війна» чи «кохання»
+        public async Task<Result<IReadOnlyList<Book>>> SearchByDescriptionAsync(string? keyword, CancellationToken cancellationToken = default)
+        {
+            var searchKeyword = keyword?.Trim() ?? string.Empty;
+            var validationError = ValidateSearchKeyword(searchKeyword);
+
+            if (validationError is not null)
+            {
+                _logger.LogWarning("Book search by description keyword {Keyword} rejected: {ValidationError}", keyword, validationError);
+                return Result.Failure<IReadOnlyList<Book>>(validationError);
+            }
+
+            _logger.LogInformation("Searching books by description keyword {Keyword}", searchKeyword);
+
+            var books = await _bookRepository.SearchByDescriptionAsync(searchKeyword, cancellationToken);
+
+            _logger.LogInformation("Found {BookCount} book(s) by description keyword {Keyword}", books.Count, searchKeyword);
 
             return Result.Success(books);
         }
@@ -395,6 +418,26 @@ namespace BiblioGo.Application.Books.Services
             if (searchTitle.Length > MaxSearchTitleLength)
             {
                 return $"Назва для пошуку не може бути довшою за {MaxSearchTitleLength} символів.";
+            }
+
+            return null;
+        }
+
+        private static string? ValidateSearchKeyword(string searchKeyword)
+        {
+            if (searchKeyword.Length == 0)
+            {
+                return "Введіть ключове слово для пошуку в описі.";
+            }
+
+            if (searchKeyword.Length < MinSearchKeywordLength)
+            {
+                return $"Ключове слово має містити щонайменше {MinSearchKeywordLength} символи.";
+            }
+
+            if (searchKeyword.Length > MaxSearchKeywordLength)
+            {
+                return $"Ключове слово не може бути довшим за {MaxSearchKeywordLength} символів.";
             }
 
             return null;
