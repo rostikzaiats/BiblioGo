@@ -15,13 +15,14 @@ namespace BiblioGo.Infrastructure.Repositories
             _contextFactory = contextFactory;
         }
 
-        // Для випадайок: усі філії, відсортовані за назвою
+        // Для випадайок: усі активні філії, відсортовані за назвою (деактивовані приховані)
         public async Task<IReadOnlyList<Library>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
 
             return await context.Libraries
                 .AsNoTracking()
+                .Where(library => library.IsActive)
                 .OrderBy(library => library.Name)
                 .ToListAsync(cancellationToken);
         }

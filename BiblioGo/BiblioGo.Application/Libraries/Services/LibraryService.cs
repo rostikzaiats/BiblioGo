@@ -92,6 +92,44 @@ namespace BiblioGo.Application.Libraries.Services
             return Result.Success();
         }
 
+        // Адміністрування use case 3: Видалити / деактивувати філію.
+        // Філія не стирається з бази (на неї посилаються примірники та бібліотекарі),
+        // а позначається неактивною і зникає з усіх списків філій
+        public async Task<Result> DeactivateLibraryAsync(DeactivateLibraryCommand command, CancellationToken cancellationToken = default)
+        {
+            var error = DeactivateLibraryValidator.Validate(command);
+            if (error is not null)
+            {
+                _logger.LogWarning("Deactivating library rejected: {Reason}", error);
+                return Result.Failure(error);
+            }
+
+            var actor = await _users.FindByIdAsync(command.ActorId);
+            if (actor is null || actor.Role != UserRole.Administrator)
+            {
+                _logger.LogWarning("Deactivating library rejected: actor {ActorId} not found or not admin", command.ActorId);
+                return Result.Failure("Ви не маєте прав для деактивації філії");
+            }
+
+            var library = await _libraries.GetByIdAsync(command.LibraryId, cancellationToken);
+            if (library is null)
+            {
+                _logger.LogWarning("Deactivating library rejected: {LibraryId} library not found", command.LibraryId);
+                return Result.Failure("Філію не знайдено");
+            }
+
+            if (!library.IsActive)
+            {
+                _logger.LogWarning("Deactivating library rejected: {LibraryId} already inactive", command.LibraryId);
+                return Result.Failure("Філія вже деактивована");
+            }
+
+            library.IsActive = false;
+            await _libraries.UpdateAsync(library, cancellationToken);
+            _logger.LogInformation("Library {LibraryId} deactivated by administrator {ActorId}", command.LibraryId, command.ActorId);
+            return Result.Success();
+        }
+
         public async Task<Result<IReadOnlyList<LibraryDto>>> GetLibrariesAsync(CancellationToken cancellationToken = default)
         {
             var libraries = await _libraries.GetAllAsync(cancellationToken);
