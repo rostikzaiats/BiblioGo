@@ -1,6 +1,7 @@
 <Window x:Class="BiblioGo.Wpf.Views.LibraryBooksWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:BiblioGo.Wpf.Behaviors"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:BiblioGo.Wpf.ViewModels"
@@ -25,15 +26,18 @@
                           SelectedItem="{Binding SelectedLibrary}"
                           DisplayMemberPath="Name"/>
             </StackPanel>
-            <!-- Command: кнопка неактивна, поки бібліотеку не обрано або поки триває пошук -->
-            <Button Content="Показати книги" Style="{StaticResource ToolbarButton}" IsDefault="True"
+            <!-- Книги з'являються самі після вибору бібліотеки. Command: «Оновити» неактивна, поки бібліотеку не обрано -->
+            <Button Content="Оновити" Style="{StaticResource ToolbarSecondaryButton}"
                     Command="{Binding ShowBooksCommand}"/>
         </WrapPanel>
 
         <!-- Колір статусу перемикає DataTrigger на HasError у стилі StatusText -->
         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource StatusText}" Text="{Binding StatusMessage}"/>
 
-        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" ItemsSource="{Binding Books}">
+        <!-- Подвійний клік або Enter на книзі виконує OpenBookDetailsCommand; Tag — текст порожньої таблиці -->
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" ItemsSource="{Binding Books}"
+                  Style="{StaticResource BookListGrid}" Tag="{Binding EmptyListText}"
+                  behaviors:DataGridRowActivation.Command="{Binding OpenBookDetailsCommand}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="2*"/>
                 <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="*"/>

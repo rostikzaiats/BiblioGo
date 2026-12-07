@@ -3,22 +3,30 @@ using BiblioGo.Application.Books.Queries;
 using BiblioGo.Application.Books.Services;
 using BiblioGo.Application.Lookups.Dtos;
 using BiblioGo.Application.Lookups.Services;
+using BiblioGo.Wpf.Navigation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace BiblioGo.Wpf.ViewModels
 {
-    // ViewModel вікна «Книги, доступні в бібліотеці»: читач обирає філію і бачить,
+    // ViewModel вікна «Книги, доступні в бібліотеці»: читач обирає філію і одразу бачить,
     // які книги там можна взяти зараз і скільки вільних примірників. Вікно лише прив'язується до неї
     public partial class LibraryBooksViewModel : ObservableObject
     {
+        private const string SelectLibraryHint = "Оберіть бібліотеку, і тут з'являться книги, які там можна взяти зараз";
+
         private readonly BookCatalogService _bookCatalogService;
         private readonly LookupService _lookupService;
+        private readonly IBookDetailsNavigator _bookDetailsNavigator;
 
-        public LibraryBooksViewModel(BookCatalogService bookCatalogService, LookupService lookupService)
+        public LibraryBooksViewModel(
+            BookCatalogService bookCatalogService,
+            LookupService lookupService,
+            IBookDetailsNavigator bookDetailsNavigator)
         {
             _bookCatalogService = bookCatalogService;
             _lookupService = lookupService;
+            _bookDetailsNavigator = bookDetailsNavigator;
         }
 
         [ObservableProperty]
@@ -38,11 +46,17 @@ namespace BiblioGo.Wpf.ViewModels
         [ObservableProperty]
         private bool _hasError;
 
-        // Обрано іншу бібліотеку: ховаємо книги попередньої, щоб їх не сплутати
+        // Текст у порожній таблиці: підказка, що робити, або «немає вільних книг» після пошуку
+        [ObservableProperty]
+        private string _emptyListText = SelectLibraryHint;
+
+        // Обрали бібліотеку — одразу показуємо її книги (книги попередньої ховаються в ShowBooksAsync)
         partial void OnSelectedLibraryChanged(LookupItemDto? value)
         {
-            Books = [];
-            ShowInfo(string.Empty);
+            if (value is not null)
+            {
+                ShowBooksCommand.Execute(null);
+            }
         }
 
         [RelayCommand]
@@ -66,26 +80,47 @@ namespace BiblioGo.Wpf.ViewModels
             return SelectedLibrary is not null;
         }
 
-        // Поки команда виконується, кнопка неактивна (AsyncRelayCommand не запускає її вдруге)
-        [RelayCommand(CanExecute = nameof(CanShowBooks))]
+        // Показати (або оновити) книги обраної бібліотеки.
+        // AllowConcurrentExecutions: якщо бібліотеку змінили під час завантаження, новий пошук стартує одразу,
+        // а відповідь для попередньої бібліотеки відкидаємо, щоб не показати не ті книги
+        [RelayCommand(CanExecute = nameof(CanShowBooks), AllowConcurrentExecutions = true)]
         private async Task ShowBooksAsync()
         {
+            var library = SelectedLibrary;
+            Books = [];
+            EmptyListText = string.Empty;
             ShowInfo("Пошук книг...");
 
-            var query = new GetLibraryBooksQuery { LibraryId = SelectedLibrary?.Id ?? 0 };
+            var query = new GetLibraryBooksQuery { LibraryId = library?.Id ?? 0 };
             var result = await _bookCatalogService.GetAvailableBooksInLibraryAsync(query);
+
+            if (!ReferenceEquals(library, SelectedLibrary))
+            {
+                return;
+            }
 
             if (result.IsFailure)
             {
-                Books = [];
+                EmptyListText = SelectLibraryHint;
                 ShowError(result.Error);
                 return;
             }
 
             Books = result.Value;
+            EmptyListText = "Зараз у цій бібліотеці немає вільних книг";
             ShowInfo(Books.Count == 0
-                ? "Зараз у цій бібліотеці немає вільних книг."
+                ? string.Empty
                 : $"Книг, які можна взяти: {Books.Count}, вільних примірників: {Books.Sum(book => book.AvailableCopies)}");
+        }
+
+        // Подвійний клік або Enter на книзі в таблиці
+        [RelayCommand]
+        private void OpenBookDetails(LibraryBookDto? book)
+        {
+            if (book is not null)
+            {
+                _bookDetailsNavigator.ShowBookDetails(book.BookId);
+            }
         }
 
         private void ShowInfo(string message)

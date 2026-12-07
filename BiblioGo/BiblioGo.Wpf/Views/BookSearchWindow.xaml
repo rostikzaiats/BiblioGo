@@ -1,6 +1,7 @@
 <Window x:Class="BiblioGo.Wpf.Views.BookSearchWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:BiblioGo.Wpf.Behaviors"
         Title="Пошук книги за назвою" Width="760" Height="560" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=TitleTextBox}"
@@ -22,7 +23,9 @@
 
         <TextBlock x:Name="StatusTextBlock" DockPanel.Dock="Bottom" Style="{StaticResource StatusText}"/>
 
-        <DataGrid x:Name="BooksDataGrid" AutoGenerateColumns="False" IsReadOnly="True">
+        <DataGrid x:Name="BooksDataGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  Style="{StaticResource BookListGrid}"
+                  behaviors:DataGridRowActivation.Command="{Binding OpenBookCommand, RelativeSource={RelativeSource AncestorType=Window}}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="2*"/>
                 <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="*"/>

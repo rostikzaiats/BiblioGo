@@ -192,14 +192,32 @@
             <DockPanel x:Name="CatalogSection"
                        Grid.Column="1"
                        Margin="24,4,24,20">
+                <!-- Дії каталогу згруповані: «Пошук» і «Огляд». Книгу з будь-якого списку можна відкрити подвійним кліком -->
                 <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <Button x:Name="PopularBooksButton" Content="Популярні книги" Style="{StaticResource ChipButton}" Click="PopularBooksButton_Click"/>
-                    <Button x:Name="BookSearchButton" Content="Пошук за назвою" Style="{StaticResource ChipButton}" Click="BookSearchButton_Click"/>
-                    <Button x:Name="BookSearchByAuthorButton" Content="Пошук за автором" Style="{StaticResource ChipButton}" Click="BookSearchByAuthorButton_Click"/>
-                    <Button x:Name="BookSearchByDescriptionButton" Content="Пошук за описом" Style="{StaticResource ChipButton}" Click="BookSearchByDescriptionButton_Click"/>
-                    <Button x:Name="BookDetailsButton" Content="Інформація про книгу" Style="{StaticResource ChipButton}" Click="BookDetailsButton_Click"/>
-                    <Button x:Name="SimilarBooksButton" Content="Схожі книги" Style="{StaticResource ChipButton}" Click="SimilarBooksButton_Click"/>
-                    <Button x:Name="LibraryBooksButton" Content="Книги в бібліотеці" Style="{StaticResource ChipButton}" Click="LibraryBooksButton_Click"/>
+                    <StackPanel Margin="0,0,24,0">
+                        <TextBlock Text="Пошук" Style="{StaticResource LabelText}"/>
+                        <WrapPanel>
+                            <Button x:Name="BookSearchButton" Content="За назвою" Style="{StaticResource ChipButton}"
+                                    ToolTip="Знайти книгу за назвою" Click="BookSearchButton_Click"/>
+                            <Button x:Name="BookSearchByAuthorButton" Content="За автором" Style="{StaticResource ChipButton}"
+                                    ToolTip="Знайти книги за ім'ям або прізвищем автора" Click="BookSearchByAuthorButton_Click"/>
+                            <Button x:Name="BookSearchByDescriptionButton" Content="За описом" Style="{StaticResource ChipButton}"
+                                    ToolTip="Знайти книги за словом з опису, наприклад «кохання»" Click="BookSearchByDescriptionButton_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="Огляд" Style="{StaticResource LabelText}"/>
+                        <WrapPanel>
+                            <Button x:Name="PopularBooksButton" Content="Популярні" Style="{StaticResource ChipButton}"
+                                    ToolTip="Книги, які найчастіше брали читачі" Click="PopularBooksButton_Click"/>
+                            <Button x:Name="SimilarBooksButton" Content="Схожі книги" Style="{StaticResource ChipButton}"
+                                    ToolTip="Книги того ж автора або жанру, що й обрана" Click="SimilarBooksButton_Click"/>
+                            <Button x:Name="LibraryBooksButton" Content="У бібліотеці" Style="{StaticResource ChipButton}"
+                                    ToolTip="Книги, які зараз можна взяти в обраній філії" Click="LibraryBooksButton_Click"/>
+                            <Button x:Name="BookDetailsButton" Content="Про книгу" Style="{StaticResource ChipButton}"
+                                    ToolTip="Опис книги і де її можна взяти" Click="BookDetailsButton_Click"/>
+                        </WrapPanel>
+                    </StackPanel>
                 </WrapPanel>
                 <ContentControl x:Name="CatalogHost"/>
             </DockPanel>

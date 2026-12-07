@@ -3,11 +3,15 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using BiblioGo.Application.Books.Queries;
 using BiblioGo.Application.Books.Services;
+using BiblioGo.Domain.Entities;
+using BiblioGo.Wpf.Navigation;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BiblioGo.Wpf.Views
 {
     // Юз кейс «Переглянути каталог книг»: каталог постійно показаний на головному екрані (розділ «Каталог»).
-    // Фільтри за жанром і роком, сортування, перемикання сторінок
+    // Жанр і сортування застосовуються одразу, рік — кнопкою «Показати» або Enter, «Скинути» повертає всі фільтри.
+    // Подвійний клік або Enter на книзі відкриває інформацію про неї
     public partial class BookCatalogView : UserControl
     {
         private const int PageSize = 10;
@@ -28,11 +32,21 @@ namespace BiblioGo.Wpf.Views
         private int _totalPages;
         private bool _isLoaded;
 
-        public BookCatalogView(BookCatalogService bookCatalogService)
+        // true, поки код сам змінює випадайки (заповнення, «Скинути») — тоді їхні SelectionChanged не завантажують каталог
+        private bool _isUpdatingFilters;
+
+        // Номер останнього запиту: відповідь на старіший запит (якщо фільтр встигли змінити) ігноруємо
+        private int _requestVersion;
+
+        public BookCatalogView(BookCatalogService bookCatalogService, IBookDetailsNavigator bookDetailsNavigator)
         {
             _bookCatalogService = bookCatalogService;
+            OpenBookCommand = new RelayCommand<Book>(book => bookDetailsNavigator.ShowBookDetails(book!.Id), book => book is not null);
             InitializeComponent();
         }
+
+        // Прив'язана до таблиці через behaviors:DataGridRowActivation.Command
+        public IRelayCommand<Book> OpenBookCommand { get; }
 
         // Loaded спрацьовує щоразу, коли контрол знову потрапляє на екран, тому завантажуємо лише перший раз
         private async void UserControl_Loaded(object sender, RoutedEventArgs e)
@@ -43,10 +57,12 @@ namespace BiblioGo.Wpf.Views
             }
 
             _isLoaded = true;
+            _isUpdatingFilters = true;
             SortComboBox.ItemsSource = SortOptions;
             SortComboBox.SelectedIndex = 0;
             GenreComboBox.ItemsSource = new[] { AllGenres };
             GenreComboBox.SelectedIndex = 0;
+            _isUpdatingFilters = false;
 
             ShowInfo("Завантаження каталогу...");
             await LoadGenresAsync();
@@ -71,8 +87,28 @@ namespace BiblioGo.Wpf.Views
             }
         }
 
+        // Жанр чи сортування змінили — одразу показуємо першу сторінку з новими фільтрами
+        private async void Filter_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_isLoaded && !_isUpdatingFilters)
+            {
+                await LoadPageAsync(CreateQueryFromFilters(pageNumber: 1));
+            }
+        }
+
         private async void ShowButton_Click(object sender, RoutedEventArgs e)
         {
+            await LoadPageAsync(CreateQueryFromFilters(pageNumber: 1));
+        }
+
+        private async void ResetButton_Click(object sender, RoutedEventArgs e)
+        {
+            _isUpdatingFilters = true;
+            GenreComboBox.SelectedIndex = 0;
+            SortComboBox.SelectedIndex = 0;
+            YearTextBox.Text = string.Empty;
+            _isUpdatingFilters = false;
+
             await LoadPageAsync(CreateQueryFromFilters(pageNumber: 1));
         }
 
@@ -99,10 +135,13 @@ namespace BiblioGo.Wpf.Views
             }
 
             var genres = new[] { AllGenres }.Concat(genresResult.Value).ToList();
+
+            _isUpdatingFilters = true;
             GenreComboBox.ItemsSource = genres;
             GenreComboBox.SelectedIndex = selectedGenre is not null && genres.Contains(selectedGenre)
                 ? genres.IndexOf(selectedGenre)
                 : 0;
+            _isUpdatingFilters = false;
         }
 
         private GetCatalogQuery CreateQueryFromFilters(int pageNumber)
@@ -131,15 +170,21 @@ namespace BiblioGo.Wpf.Views
 
         private async Task LoadPageAsync(GetCatalogQuery query)
         {
-            SetControlsEnabled(false);
+            var requestVersion = ++_requestVersion;
+            SetPagingEnabled(false);
             ShowInfo("Завантаження...");
 
             var result = await _bookCatalogService.GetCatalogAsync(query);
 
+            if (requestVersion != _requestVersion)
+            {
+                return;
+            }
+
             if (result.IsFailure)
             {
                 // Помилка валідації: попередня сторінка лишається на екрані
-                SetControlsEnabled(true);
+                SetPagingEnabled(true);
                 ShowError(result.Error);
                 return;
             }
@@ -147,16 +192,18 @@ namespace BiblioGo.Wpf.Views
             var page = result.Value;
             _appliedQuery = query;
             _totalPages = page.TotalPages;
-            SetControlsEnabled(true);
+            SetPagingEnabled(true);
 
+            // Нічого не знайдено — повідомлення з'являється прямо в таблиці (порожній стан)
+            BooksDataGrid.Tag = "Книг за цими умовами не знайдено. Змініть фільтри або натисніть «Скинути»";
             BooksDataGrid.ItemsSource = page.Books;
             PageTextBlock.Text = page.TotalCount == 0
                 ? string.Empty
                 : $"Сторінка {page.PageNumber} з {page.TotalPages} · усього книг: {page.TotalCount}";
-            ShowInfo(page.TotalCount == 0 ? "Книг за цими умовами не знайдено." : string.Empty);
+            ShowInfo(string.Empty);
         }
 
-        private void SetControlsEnabled(bool isEnabled)
+        private void SetPagingEnabled(bool isEnabled)
         {
             ShowButton.IsEnabled = isEnabled;
             PreviousPageButton.IsEnabled = isEnabled && _appliedQuery.PageNumber > 1 && _totalPages > 0;

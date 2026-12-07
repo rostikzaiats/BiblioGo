@@ -234,6 +234,12 @@
         <Setter Property="Margin" Value="0,0,12,12"/>
     </Style>
 
+    <!-- Другорядна кнопка в рядку з полями (наприклад, «Скинути» фільтри) -->
+    <Style x:Key="ToolbarSecondaryButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
+        <Setter Property="VerticalAlignment" Value="Bottom"/>
+        <Setter Property="Margin" Value="0,0,12,12"/>
+    </Style>
+
     <!-- Компактна кнопка-«чіп» над каталогом -->
     <Style x:Key="ChipButton" TargetType="Button" BasedOn="{StaticResource SecondaryButton}">
         <Setter Property="Height" Value="32"/>
@@ -431,12 +437,19 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{StaticResource ControlCornerRadius}">
-                        <Grid Margin="{TemplateBinding Padding}">
+                        <!--
+                            Padding TextBox сам застосовує до тексту всередині PART_ContentHost,
+                            тому тут його не дублюємо: інакше текст зсувається вдвічі далі за підказку
+                            і за текст у випадайках. Підказка отримує той самий відступ, що й текст
+                            (Padding поля + 2px, на які WPF відсуває текст від краю).
+                        -->
+                        <Grid>
                             <TextBlock x:Name="placeholder"
                                        Text="{TemplateBinding Tag}"
                                        Foreground="{StaticResource TextMutedBrush}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                       Margin="2,0,0,0"
+                                       Margin="{TemplateBinding Padding}"
+                                       Padding="2,0,0,0"
                                        IsHitTestVisible="False"
                                        Visibility="Collapsed"/>
                             <ScrollViewer x:Name="PART_ContentHost"
@@ -504,8 +517,8 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="{StaticResource ControlCornerRadius}">
+                        <!-- Padding PasswordBox застосовує сам, як і TextBox, тому тут без Margin -->
                         <ScrollViewer x:Name="PART_ContentHost"
-                                      Margin="{TemplateBinding Padding}"
                                       VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
@@ -915,6 +928,7 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="10"
                             Padding="1">
+                        <Grid>
                         <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False">
                             <ScrollViewer.Template>
                                 <ControlTemplate TargetType="ScrollViewer">
@@ -951,7 +965,27 @@
                             </ScrollViewer.Template>
                             <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                         </ScrollViewer>
+                            <!-- Порожній стан: підказка з Tag таблиці посередині, під заголовками колонок -->
+                            <TextBlock x:Name="emptyText"
+                                       Text="{TemplateBinding Tag}"
+                                       Foreground="{StaticResource TextMutedBrush}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       TextAlignment="Center"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       MaxWidth="420"
+                                       Margin="24,40,24,0"
+                                       IsHitTestVisible="False"
+                                       Visibility="Collapsed"/>
+                        </Grid>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <!-- Trigger: у таблиці немає рядків — показуємо підказку замість порожнього прямокутника -->
+                        <Trigger Property="HasItems" Value="False">
+                            <Setter TargetName="emptyText" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -1045,6 +1079,23 @@
     <!-- Текст у комірці, який переноситься (опис книги) -->
     <Style x:Key="WrapCellText" TargetType="TextBlock">
         <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+
+    <!--
+        Список книг: рядок можна відкрити подвійним кліком або Enter (див. Behaviors/DataGridRowActivation).
+        Trigger на IsMouseOver показує руку і підказку саме над рядком, на який наведено.
+    -->
+    <Style x:Key="BookListRow" TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}">
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="ToolTip" Value="Двічі клацніть або натисніть Enter, щоб відкрити інформацію про книгу"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="BookListGrid" TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+        <Setter Property="RowStyle" Value="{StaticResource BookListRow}"/>
     </Style>
 
     <!-- ================================================================== -->

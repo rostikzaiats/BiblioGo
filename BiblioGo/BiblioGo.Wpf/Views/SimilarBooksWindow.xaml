@@ -1,6 +1,7 @@
 <Window x:Class="BiblioGo.Wpf.Views.SimilarBooksWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:behaviors="clr-namespace:BiblioGo.Wpf.Behaviors"
         Title="Схожі книги" Width="880" Height="600" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=BookComboBox}"
@@ -17,19 +18,22 @@
                 <TextBlock Text="Книга, яка сподобалась" Style="{StaticResource LabelText}"/>
                 <ComboBox x:Name="BookComboBox" Width="340"
                           DisplayMemberPath="Name" SelectedValuePath="Id"
-                          SelectionChanged="BookComboBox_SelectionChanged"/>
+                          SelectionChanged="Selection_Changed"/>
             </StackPanel>
             <StackPanel Style="{StaticResource ToolbarField}">
                 <TextBlock Text="Показати" Style="{StaticResource LabelText}"/>
-                <ComboBox x:Name="TopComboBox" Width="90"/>
+                <ComboBox x:Name="TopComboBox" Width="90" SelectionChanged="Selection_Changed"/>
             </StackPanel>
-            <Button x:Name="ShowButton" Content="Показати схожі" Style="{StaticResource ToolbarButton}" IsDefault="True"
+            <!-- Схожі з'являються самі після вибору книги; кнопка — щоб оновити список -->
+            <Button x:Name="ShowButton" Content="Оновити" Style="{StaticResource ToolbarSecondaryButton}"
                     Click="ShowButton_Click"/>
         </WrapPanel>
 
         <TextBlock x:Name="StatusTextBlock" DockPanel.Dock="Bottom" Style="{StaticResource StatusText}"/>
 
-        <DataGrid x:Name="BooksDataGrid" AutoGenerateColumns="False" IsReadOnly="True">
+        <DataGrid x:Name="BooksDataGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                  Style="{StaticResource BookListGrid}"
+                  behaviors:DataGridRowActivation.Command="{Binding OpenBookCommand, RelativeSource={RelativeSource AncestorType=Window}}">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="2*"/>
                 <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="*"/>

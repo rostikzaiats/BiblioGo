@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using BiblioGo.Application;
 using BiblioGo.Infrastructure;
+using BiblioGo.Wpf.Navigation;
 using BiblioGo.Wpf.ViewModels;
 using BiblioGo.Wpf.Views;
 using Microsoft.Extensions.Configuration;
@@ -104,6 +105,7 @@ namespace BiblioGo.Wpf
             services.AddApplication();
             services.AddInfrastructure(configuration);
             services.AddTransient<MainWindow>();
+            services.AddSingleton<IBookDetailsNavigator, BookDetailsNavigator>();
             services.AddTransient<BookCatalogView>();
             services.AddTransient<PopularBooksWindow>();
             services.AddTransient<BookSearchWindow>();
