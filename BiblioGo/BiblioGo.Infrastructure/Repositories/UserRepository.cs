@@ -1,5 +1,6 @@
 ﻿using BiblioGo.Application.Interfaces;
 using BiblioGo.Domain.Entities;
+using BiblioGo.Domain.Enums;
 using BiblioGo.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -32,6 +33,19 @@ namespace BiblioGo.Infrastructure.Repositories
             await using var context = await contextFactory.CreateDbContextAsync();
             context.Users.Update(user);
             await context.SaveChangesAsync();
+        }
+
+        // Адміністрування, use case 5: користувачі з роллю (з підвантаженою філією), відсортовані за прізвищем та ім'ям
+        public async Task<IReadOnlyList<User>> GetByRoleAsync(UserRole role, CancellationToken cancellationToken = default)
+        {
+            await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
+            return await context.Users
+                .AsNoTracking()
+                .Include(u => u.Library)
+                .Where(u => u.Role == role)
+                .OrderBy(u => u.LastName)
+                .ThenBy(u => u.FirstName)
+                .ToListAsync(cancellationToken);
         }
     }
 }

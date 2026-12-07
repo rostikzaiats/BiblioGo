@@ -11,5 +11,9 @@ namespace BiblioGo.Domain.Entities
         public string LastName { get; set; } = string.Empty;
         public string Phone { get; set; } = string.Empty;
         public UserRole Role { get; set; }
+
+        // Адміністрування, use case 5: філія, до фонду якої має доступ бібліотекар (null — не прив'язаний)
+        public int? LibraryId { get; set; }
+        public Library? Library { get; set; }
     }
 }
