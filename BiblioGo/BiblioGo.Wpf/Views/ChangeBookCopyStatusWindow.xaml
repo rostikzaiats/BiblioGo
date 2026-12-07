@@ -1,24 +1,40 @@
 <Window x:Class="BiblioGo.Wpf.Views.ChangeBookCopyStatusWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Змінити статус примірника" Height="380" Width="420"
+        Title="Змінити статус примірника" Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=InventoryNumberTextBox}"
-        Loaded="Window_Loaded">
-    <StackPanel Margin="20">
-        <TextBlock Text="Бібліотекар:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBlock x:Name="LibrarianTextBlock" Margin="0,0,0,15" Height="25"/>
+        Loaded="Window_Loaded"
+        Style="{StaticResource DialogWindow}">
+    <StackPanel>
+        <TextBlock Text="Статус примірника" Style="{StaticResource TitleText}"/>
+        <TextBlock Text="Знайдіть примірник за інвентарним номером і оберіть новий статус" Style="{StaticResource SubtitleText}"/>
 
-        <TextBlock Text="Інвентарний номер примірника:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="InventoryNumberTextBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Бібліотекар" Style="{StaticResource LabelText}"/>
+            <Border Style="{StaticResource ReadOnlyField}">
+                <TextBlock x:Name="LibrarianTextBlock" Style="{StaticResource ValueText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Border>
+        </StackPanel>
 
-        <TextBlock Text="Новий статус:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <ComboBox x:Name="StatusComboBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"
-                  DisplayMemberPath="Name"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Інвентарний номер примірника" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="InventoryNumberTextBox" Tag="Наприклад: 1024"/>
+        </StackPanel>
 
-        <Button x:Name="ChangeStatusButton" Content="Змінити статус примірника" Height="35" FontWeight="Bold"
-                IsDefault="True" Click="ChangeStatusButton_Click"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Новий статус" Style="{StaticResource LabelText}"/>
+            <ComboBox x:Name="StatusComboBox"
+                      DisplayMemberPath="Name"/>
+        </StackPanel>
 
-        <TextBlock x:Name="StatusTextBlock" Margin="0,15,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <Button x:Name="ChangeStatusButton"
+                Content="Змінити статус"
+                Style="{StaticResource PrimaryButton}"
+                IsDefault="True"
+                Margin="0,6,0,0"
+                Click="ChangeStatusButton_Click"/>
+
+        <TextBlock x:Name="StatusTextBlock" Style="{StaticResource StatusText}"/>
     </StackPanel>
 </Window>

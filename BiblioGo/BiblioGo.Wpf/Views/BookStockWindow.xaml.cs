@@ -113,13 +113,13 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowInfo(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = message;
         }
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

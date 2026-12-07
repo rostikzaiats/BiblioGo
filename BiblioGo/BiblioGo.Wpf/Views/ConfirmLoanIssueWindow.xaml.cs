@@ -61,7 +61,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             ConfirmIssueButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Оформлення видачі...";
 
             try
@@ -80,7 +80,7 @@ namespace BiblioGo.Wpf.Views
                 }
 
                 LoanIdTextBox.Clear();
-                StatusTextBlock.Foreground = Brushes.Green;
+                StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                 StatusTextBlock.Text = $"Видачу за заявкою {loanId} підтверджено. Повернути до {dueDate:dd.MM.yyyy}.";
             }
             finally
@@ -91,7 +91,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

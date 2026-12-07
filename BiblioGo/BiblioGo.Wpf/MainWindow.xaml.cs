@@ -24,6 +24,9 @@ namespace BiblioGo.Wpf
             _userService = userService;
             _session = session;
             InitializeComponent();
+            // Розгорнуте вікно без системної рамки не повинно закривати панель задач
+            MaxHeight = SystemParameters.WorkArea.Height + 24;
+            MaxWidth = SystemParameters.WorkArea.Width + 24;
             _catalogView = serviceProvider.GetRequiredService<BookCatalogView>();
             CatalogHost.Content = _catalogView;
             ShowSection(CatalogSection, "Каталог");
@@ -133,6 +136,11 @@ namespace BiblioGo.Wpf
             section.Visibility = Visibility.Visible;
             OtherSectionsScrollViewer.Visibility = ToVisibility(section != CatalogSection);
             SectionTitleText.Text = title;
+
+            // Tag="Active" вмикає Trigger у стилі NavButton, який підсвічує відкритий розділ
+            CatalogSectionButton.Tag = section == CatalogSection ? "Active" : null;
+            FundSectionButton.Tag = section == FundSection ? "Active" : null;
+            LoanSectionButton.Tag = section == LoanSection ? "Active" : null;
         }
 
         private void PopularBooksButton_Click(object sender, RoutedEventArgs e)

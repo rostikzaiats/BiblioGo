@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- ===== Палітра BiblioGo: усі кольори програми беруться лише звідси ===== -->
+    <SolidColorBrush x:Key="BgBrush" Color="#0F1B2D"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#1B2A41"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#22344F"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#2C3E5C"/>
+    <SolidColorBrush x:Key="BorderHoverBrush" Color="#3D5679"/>
+    <SolidColorBrush x:Key="BorderFocusBrush" Color="#5B8FD9"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#4A5F80"/>
+    <SolidColorBrush x:Key="ShadowHitBrush" Color="#01000000"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#3E6FB0"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#4D82C8"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#2F568C"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#E6EEF8"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A9BDD6"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#7A8CA8"/>
+    <SolidColorBrush x:Key="LinkBrush" Color="#7FA8D9"/>
+    <SolidColorBrush x:Key="LinkHoverBrush" Color="#A9CBF0"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#E28B8B"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#8BD99A"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#B54848"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#C95A5A"/>
+    <SolidColorBrush x:Key="DangerPressedBrush" Color="#963A3A"/>
+
+    <!-- ===== Розміри: однакові для всіх полів і кнопок, тому все вирівнюється в один рядок ===== -->
+    <sys:Double x:Key="ControlHeight">38</sys:Double>
+    <CornerRadius x:Key="ControlCornerRadius">8</CornerRadius>
+    <FontFamily x:Key="AppFont">Segoe UI</FontFamily>
+</ResourceDictionary>

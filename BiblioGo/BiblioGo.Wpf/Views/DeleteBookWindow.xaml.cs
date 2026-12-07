@@ -23,7 +23,7 @@ namespace BiblioGo.Wpf.Views
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             DeleteButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Завантаження списку книг...";
 
             if (await LoadBooksAsync())
@@ -54,7 +54,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             DeleteButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Видалення...";
 
             try
@@ -70,7 +70,7 @@ namespace BiblioGo.Wpf.Views
                 // Видалена книга зникає зі списку (а разом з нею й з каталогу)
                 if (await LoadBooksAsync())
                 {
-                    StatusTextBlock.Foreground = Brushes.Green;
+                    StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                     StatusTextBlock.Text = $"Книгу «{book.Name}» видалено з каталогу.";
                 }
             }
@@ -95,7 +95,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

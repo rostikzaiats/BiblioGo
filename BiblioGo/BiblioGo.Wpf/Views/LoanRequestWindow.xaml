@@ -1,25 +1,43 @@
 <Window x:Class="BiblioGo.Wpf.Views.LoanRequestWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Оформити заявку на отримання книги" Height="380" Width="420"
+        Title="Оформити заявку на книгу" Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=BookComboBox}"
-        Loaded="Window_Loaded">
-    <StackPanel Margin="20">
-        <TextBlock Text="Читач:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBlock x:Name="ReaderTextBlock" Margin="0,0,0,15" Height="25"/>
+        Loaded="Window_Loaded"
+        Style="{StaticResource DialogWindow}">
+    <StackPanel>
+        <TextBlock Text="Заявка на книгу" Style="{StaticResource TitleText}"/>
+        <TextBlock Text="Оберіть книгу і філію, де зручно її забрати" Style="{StaticResource SubtitleText}"/>
 
-        <TextBlock Text="Книга:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <ComboBox x:Name="BookComboBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"
-                  DisplayMemberPath="Name" SelectedValuePath="Id"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Читач" Style="{StaticResource LabelText}"/>
+            <Border Style="{StaticResource ReadOnlyField}">
+                <TextBlock x:Name="ReaderTextBlock" Style="{StaticResource ValueText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Border>
+        </StackPanel>
 
-        <TextBlock Text="Філія:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <ComboBox x:Name="LibraryComboBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"
-                  DisplayMemberPath="Name" SelectedValuePath="Id"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Книга" Style="{StaticResource LabelText}"/>
+            <ComboBox x:Name="BookComboBox"
+                      DisplayMemberPath="Name"
+                      SelectedValuePath="Id"/>
+        </StackPanel>
 
-        <Button x:Name="CreateLoanRequestButton" Content="Оформити заявку на отримання книги" Height="35" FontWeight="Bold"
-                IsDefault="True" Click="CreateLoanRequestButton_Click"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Філія" Style="{StaticResource LabelText}"/>
+            <ComboBox x:Name="LibraryComboBox"
+                      DisplayMemberPath="Name"
+                      SelectedValuePath="Id"/>
+        </StackPanel>
 
-        <TextBlock x:Name="StatusTextBlock" Margin="0,15,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <Button x:Name="CreateLoanRequestButton"
+                Content="Оформити заявку"
+                Style="{StaticResource PrimaryButton}"
+                IsDefault="True"
+                Margin="0,6,0,0"
+                Click="CreateLoanRequestButton_Click"/>
+
+        <TextBlock x:Name="StatusTextBlock" Style="{StaticResource StatusText}"/>
     </StackPanel>
 </Window>

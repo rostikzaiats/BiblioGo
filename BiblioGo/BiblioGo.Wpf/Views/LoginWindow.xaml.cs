@@ -18,7 +18,7 @@ namespace BiblioGo.Wpf.Views
         private async void LoginButton_Click(object sender, RoutedEventArgs e)
         {
             LoginButton.IsEnabled = false;
-            StatusText.Foreground = System.Windows.Media.Brushes.Red;
+            StatusText.Foreground = (System.Windows.Media.Brush)FindResource("ErrorBrush");
             try
             {
                 var command = new LoginUserCommand
@@ -34,7 +34,7 @@ namespace BiblioGo.Wpf.Views
                     StatusText.Text = result.Error;
                     return;
                 }
-                StatusText.Foreground = System.Windows.Media.Brushes.Green;
+                StatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
                 StatusText.Text = $"Готово! Користувач увійшов, id: {result.Value.UserId}";
                 DialogResult = true;
             }
@@ -44,17 +44,6 @@ namespace BiblioGo.Wpf.Views
                 LoginButton.IsEnabled = true;
             }
         }
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
-        private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
-            {
-                DragMove();
-            }
-        }
 
         private void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
@@ -62,7 +51,7 @@ namespace BiblioGo.Wpf.Views
             registerWindow.Owner = this;
             if(registerWindow.ShowDialog() == true)
             {
-                StatusText.Foreground = System.Windows.Media.Brushes.Green;
+                StatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
                 StatusText.Text = "Реєстрація успішна! Тепер ви можете увійти.";
             }
         }

@@ -68,7 +68,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             ChangeStatusButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Зміна статусу примірника...";
 
             try
@@ -97,7 +97,7 @@ namespace BiblioGo.Wpf.Views
         private void ShowChange(BookCopyStatusChangeDto change)
         {
             InventoryNumberTextBox.Clear();
-            StatusTextBlock.Foreground = Brushes.Green;
+            StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
             StatusTextBlock.Text =
                 $"Примірник №{change.InventoryNumber} («{change.BookTitle}», {change.LibraryName}): " +
                 $"статус змінено з «{ToStatusText(change.PreviousStatus)}» на «{ToStatusText(change.NewStatus)}».";
@@ -116,7 +116,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
 

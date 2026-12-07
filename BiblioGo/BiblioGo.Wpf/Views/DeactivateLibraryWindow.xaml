@@ -1,104 +1,48 @@
 <Window x:Class="BiblioGo.Wpf.Views.DeactivateLibraryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Деактивувати філію" Height="540" Width="400"
+        Title="Деактивувати філію" Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
-        Background="Transparent"
-        WindowStyle="None"
-        ResizeMode="NoResize"
-        AllowsTransparency="True"
-        Loaded="Window_Loaded">
-
+        Loaded="Window_Loaded"
+        Style="{StaticResource DialogWindow}">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
-
-        <!-- Кнопка небезпечної дії: червона, напівпрозора, поки команда недоступна -->
-        <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
-            <Setter Property="Background" Value="#B54848"/>
-            <Style.Triggers>
-                <Trigger Property="IsEnabled" Value="False">
-                    <Setter Property="Opacity" Value="0.45"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <!-- Повідомлення: зелене після успіху, червоне при помилці (Binding до IsSuccess) -->
-        <Style x:Key="StatusText" TargetType="TextBlock" BasedOn="{StaticResource ErrorText}">
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding IsSuccess}" Value="True">
-                    <Setter Property="Foreground" Value="#8BD99A"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
     </Window.Resources>
 
-    <Border Style="{StaticResource CardBorder}">
-        <Border.Effect>
-            <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="0" Opacity="0.55"/>
-        </Border.Effect>
-        <Grid>
-            <Grid Style="{StaticResource TitleBarPanel}"
-                  MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                <Button x:Name="CloseButton"
-                        Content="✕"
-                        Style="{StaticResource CloseButton}"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Margin="0,0,10,0"
-                        Click="CloseButton_Click"/>
-            </Grid>
+    <StackPanel>
+        <TextBlock Text="Деактивація філії" Style="{StaticResource TitleText}"/>
+        <TextBlock Text="Деактивована філія зникне з відкритого доступу" Style="{StaticResource SubtitleText}"/>
 
-            <StackPanel Margin="32,48,32,24">
-                <TextBlock Text="Деактивація філії" Style="{StaticResource TitleText}"/>
-                <TextBlock Text="Деактивована філія зникне з відкритого доступу"
-                           Style="{StaticResource SubtitleText}"
-                           Margin="0,0,0,24"/>
+        <!-- Binding: список філій і вибрана філія беруться з ViewModel -->
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Філія" Style="{StaticResource LabelText}"/>
+            <ComboBox ItemsSource="{Binding Libraries}"
+                      SelectedItem="{Binding SelectedLibrary}"
+                      DisplayMemberPath="Name"/>
+        </StackPanel>
 
-                <!-- Binding: список філій і вибрана філія беруться з ViewModel -->
-                <TextBlock Text="Філія" Style="{StaticResource LabelText}"/>
-                <ComboBox Height="38"
-                          Margin="0,0,0,16"
-                          VerticalContentAlignment="Center"
-                          ItemsSource="{Binding Libraries}"
-                          SelectedItem="{Binding SelectedLibrary}"
-                          DisplayMemberPath="Name"/>
-
-                <!-- Дані вибраної філії: картка видима лише коли філію обрано -->
-                <Border Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}"
-                        Background="{StaticResource SurfaceHoverBrush}"
-                        BorderBrush="{StaticResource BorderBrush}"
-                        BorderThickness="1"
-                        CornerRadius="10"
-                        Padding="14,10"
-                        Margin="0,0,0,16">
-                    <StackPanel>
-                        <TextBlock Text="Адреса" Style="{StaticResource LabelText}"/>
-                        <TextBlock Text="{Binding SelectedLibrary.Address}"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,8"/>
-                        <TextBlock Text="Контакти" Style="{StaticResource LabelText}"/>
-                        <TextBlock Text="{Binding SelectedLibrary.ContactInfo}"
-                                   Foreground="{StaticResource TextPrimaryBrush}"
-                                   TextWrapping="Wrap"/>
-                    </StackPanel>
-                </Border>
-
-                <!-- Binding: галочка пише у IsConfirmed, від неї залежить CanDeactivate() -->
-                <CheckBox Content="Я підтверджую деактивацію цієї філії"
-                          Foreground="{StaticResource TextSecondaryBrush}"
-                          Margin="0,0,0,20"
-                          IsEnabled="{Binding HasSelection}"
-                          IsChecked="{Binding IsConfirmed}"/>
-
-                <!-- Command: кнопка неактивна, поки CanDeactivate() повертає false -->
-                <Button Content="Деактивувати філію"
-                        Style="{StaticResource DangerButton}"
-                        Command="{Binding DeactivateCommand}"/>
-
-                <TextBlock Style="{StaticResource StatusText}"
-                           Text="{Binding StatusMessage}"/>
+        <!-- Дані вибраної філії: картка видима лише коли філію обрано -->
+        <Border Style="{StaticResource InfoCard}"
+                Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="Адреса" Style="{StaticResource LabelText}"/>
+                <TextBlock Text="{Binding SelectedLibrary.Address}" Style="{StaticResource ValueText}" Margin="2,0,0,10"/>
+                <TextBlock Text="Контакти" Style="{StaticResource LabelText}"/>
+                <TextBlock Text="{Binding SelectedLibrary.ContactInfo}" Style="{StaticResource ValueText}" Margin="2,0,0,0"/>
             </StackPanel>
-        </Grid>
-    </Border>
+        </Border>
+
+        <!-- Binding: галочка пише у IsConfirmed, від неї залежить CanDeactivate() -->
+        <CheckBox Content="Я підтверджую деактивацію цієї філії"
+                  Margin="0,0,0,16"
+                  IsEnabled="{Binding HasSelection}"
+                  IsChecked="{Binding IsConfirmed}"/>
+
+        <!-- Command: кнопка неактивна, поки CanDeactivate() повертає false -->
+        <Button Content="Деактивувати філію"
+                Style="{StaticResource DangerButton}"
+                Command="{Binding DeactivateCommand}"/>
+
+        <TextBlock Style="{StaticResource StatusText}" Text="{Binding StatusMessage}"/>
+    </StackPanel>
 </Window>

@@ -30,7 +30,7 @@ namespace BiblioGo.Wpf.Views
             var user = _session.User;
             if (user is null) { StatusText.Text = "Спочатку увійдіть."; return; }
             UpdateButton.IsEnabled = false;
-            StatusText.Foreground = System.Windows.Media.Brushes.Red;
+            StatusText.Foreground = (System.Windows.Media.Brush)FindResource("ErrorBrush");
             try
             {
                 var command = new UpdateUserCommand {
@@ -50,23 +50,12 @@ namespace BiblioGo.Wpf.Views
                 user.FirstName = command.FirstName.Trim();
                 user.LastName = command.LastName.Trim();
                 user.Phone = command.Phone.Trim();
-                StatusText.Foreground = System.Windows.Media.Brushes.Green;
+                StatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
                 StatusText.Text = "Готово! Профіль оновлено";
             }
             finally
             {
                 UpdateButton.IsEnabled = true;
-            }
-        }
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
-        private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
-            {
-                DragMove();
             }
         }
     }

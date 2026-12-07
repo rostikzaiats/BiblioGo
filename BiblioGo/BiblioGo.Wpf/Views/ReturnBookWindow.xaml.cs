@@ -50,7 +50,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             ReturnBookButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Оформлення повернення...";
 
             try
@@ -68,7 +68,7 @@ namespace BiblioGo.Wpf.Views
                 }
 
                 LoanIdTextBox.Clear();
-                StatusTextBlock.Foreground = Brushes.Green;
+                StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                 StatusTextBlock.Text = $"Повернення за заявкою {loanId} оформлено, примірник знову вільний.";
             }
             finally
@@ -79,7 +79,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }
