@@ -24,7 +24,7 @@ namespace BiblioGo.Wpf.Views
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             WriteOffButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Завантаження списку книг...";
 
             var booksResult = await _lookupService.GetBooksAsync();
@@ -64,7 +64,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             CopyComboBox.ItemsSource = result.Value;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = result.Value.Count == 0
                 ? "Для цієї книги немає вільних примірників для списання."
                 : string.Empty;
@@ -91,7 +91,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             WriteOffButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Списання...";
 
             try
@@ -110,7 +110,7 @@ namespace BiblioGo.Wpf.Views
                     .Where(item => item.Id != bookCopyId)
                     .ToList();
 
-                StatusTextBlock.Foreground = Brushes.Green;
+                StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                 StatusTextBlock.Text = $"Примірник «{copy.Name}» списано.";
             }
             finally
@@ -121,7 +121,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

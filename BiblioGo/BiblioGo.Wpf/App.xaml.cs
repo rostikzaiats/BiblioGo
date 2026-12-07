@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Windows;
+using System.Windows.Input;
 using BiblioGo.Application;
 using BiblioGo.Infrastructure;
 using BiblioGo.Wpf.ViewModels;
@@ -25,6 +26,7 @@ namespace BiblioGo.Wpf
 
             Log.Information("BiblioGo started on {MachineName}", Environment.MachineName);
             base.OnStartup(e);
+            RegisterWindowCommands();
 
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
 
@@ -32,6 +34,29 @@ namespace BiblioGo.Wpf
 
             ShowLoginThenMain();
         }
+        // Кнопки в шаблонах вікон (Themes/Controls.xaml) працюють через стандартні SystemCommands.
+        // Обробники реєструються один раз для всіх вікон, тому у вікнах не потрібен код для закриття чи перетягування
+        private static void RegisterWindowCommands()
+        {
+            CommandManager.RegisterClassCommandBinding(typeof(Window),
+                new CommandBinding(SystemCommands.CloseWindowCommand, (sender, _) => SystemCommands.CloseWindow((Window)sender)));
+            CommandManager.RegisterClassCommandBinding(typeof(Window),
+                new CommandBinding(SystemCommands.MinimizeWindowCommand, (sender, _) => SystemCommands.MinimizeWindow((Window)sender)));
+            CommandManager.RegisterClassCommandBinding(typeof(Window),
+                new CommandBinding(SystemCommands.MaximizeWindowCommand, (sender, _) => SystemCommands.MaximizeWindow((Window)sender)));
+            CommandManager.RegisterClassCommandBinding(typeof(Window),
+                new CommandBinding(SystemCommands.RestoreWindowCommand, (sender, _) => SystemCommands.RestoreWindow((Window)sender)));
+
+            // Esc закриває будь-яке діалогове вікно, але не головне і не вікно входу (там це закрило б програму)
+            var closeDialogCommand = new RoutedCommand();
+            CommandManager.RegisterClassInputBinding(typeof(Window),
+                new KeyBinding(closeDialogCommand, Key.Escape, ModifierKeys.None));
+            CommandManager.RegisterClassCommandBinding(typeof(Window),
+                new CommandBinding(closeDialogCommand,
+                    (sender, _) => ((Window)sender).Close(),
+                    (sender, args) => args.CanExecute = sender is not (BiblioGo.Wpf.MainWindow or LoginWindow)));
+        }
+
         public void Logout(Window currentMainWindow)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

@@ -21,7 +21,7 @@ namespace BiblioGo.Wpf.Views
         private async void AddButton_Click(object sender, RoutedEventArgs e)
         {
             var user = _session.User;
-            StatusText.Foreground = System.Windows.Media.Brushes.Red;
+            StatusText.Foreground = (System.Windows.Media.Brush)FindResource("ErrorBrush");
             if (user is null)
             {
                 StatusText.Text = "Спочатку увійдіть.";
@@ -48,25 +48,12 @@ namespace BiblioGo.Wpf.Views
                 NameInput.Clear();
                 AddressInput.Clear();
                 ContactInfoInput.Clear();
-                StatusText.Foreground = System.Windows.Media.Brushes.Green;
+                StatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
                 StatusText.Text = $"Готово! Філію додано (№ {result.Value})";
             }
             finally
             {
                 AddButton.IsEnabled = true;
-            }
-        }
-
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
-
-        private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
-            {
-                DragMove();
             }
         }
     }

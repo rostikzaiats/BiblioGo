@@ -37,6 +37,13 @@ namespace BiblioGo.Wpf.ViewModels
         [ObservableProperty]
         private string _statusMessage = string.Empty;
 
+        // true — повідомлення про успіх (зелене), false — звичайне або помилка
+        [ObservableProperty]
+        private bool _isSuccess;
+
+        // Будь-яке нове повідомлення спочатку вважається не успіхом
+        partial void OnStatusMessageChanging(string value) => IsSuccess = false;
+
         partial void OnSelectedLibraryChanged(LibraryDto? value)
         {
             Address = value?.Address ?? string.Empty;
@@ -100,6 +107,7 @@ namespace BiblioGo.Wpf.ViewModels
             await LoadAsync();
             SelectedLibrary = Libraries.FirstOrDefault(item => item.Id == savedId);
             StatusMessage = "Готово! Філію оновлено";
+            IsSuccess = true;
         }
     }
 }

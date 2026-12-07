@@ -36,7 +36,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             ReaderTextBlock.Text = $"{user.FirstName} {user.LastName}";
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Завантаження списків...";
 
             var booksResult = await _lookupService.GetBooksAsync();
@@ -81,7 +81,7 @@ namespace BiblioGo.Wpf.Views
             }
 
             CreateLoanRequestButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Оформлення заявки...";
 
             try
@@ -101,7 +101,7 @@ namespace BiblioGo.Wpf.Views
 
                 BookComboBox.SelectedIndex = -1;
                 LibraryComboBox.SelectedIndex = -1;
-                StatusTextBlock.Foreground = Brushes.Green;
+                StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                 StatusTextBlock.Text = $"Заявку оформлено, очікує підтвердження бібліотекаря. Номер заявки: {result.Value}";
             }
             finally
@@ -112,7 +112,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

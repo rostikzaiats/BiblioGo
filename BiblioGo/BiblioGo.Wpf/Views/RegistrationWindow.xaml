@@ -1,57 +1,54 @@
 ﻿<Window x:Class="BiblioGo.Wpf.Views.RegistrationWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Реєстрація у BiblioGo" Height="601" Width="380"
+        Title="Реєстрація у BiblioGo" Width="460" SizeToContent="Height"
         WindowStartupLocation="CenterScreen"
-        Background="Transparent"
-        WindowStyle="None"
-        ResizeMode="NoResize"
-        AllowsTransparency="True">
+        ShowInTaskbar="True"
+        FocusManager.FocusedElement="{Binding ElementName=EmailInput}"
+        Style="{StaticResource DialogWindow}">
 
-    <Border Style="{StaticResource CardBorder}">
-        <Border.Effect>
-            <DropShadowEffect Color="Black" BlurRadius="18" ShadowDepth="0" Opacity="0.55"/>
-        </Border.Effect>
+    <StackPanel>
+        <TextBlock Text="Створити акаунт" Style="{StaticResource TitleText}"/>
+        <TextBlock Text="Приєднуйтесь до BiblioGo" Style="{StaticResource SubtitleText}"/>
+
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Email" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="EmailInput" Tag="name@example.com"/>
+        </StackPanel>
+
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Пароль" Style="{StaticResource LabelText}"/>
+            <PasswordBox x:Name="PasswordInput"/>
+        </StackPanel>
+
         <Grid>
-            <Grid Style="{StaticResource TitleBarPanel}"
-                  MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
-                <Button x:Name="CloseButton"
-                        Content="✕"
-                        Style="{StaticResource CloseButton}"
-                        HorizontalAlignment="Right"
-                        VerticalAlignment="Center"
-                        Margin="0,0,10,0"
-                        Click="CloseButton_Click"/>
-            </Grid>
-
-            <StackPanel Margin="32,48,32,24">
-                <TextBlock Text="Створити акаунт" Style="{StaticResource TitleText}"/>
-                <TextBlock Text="Приєднуйтесь до BiblioGo"
-                           Style="{StaticResource SubtitleText}"
-                           Margin="0,0,0,24"/>
-
-                <TextBlock Text="Email" Style="{StaticResource LabelText}"/>
-                <TextBox x:Name="EmailInput" Style="{StaticResource InputBox}"/>
-
-                <TextBlock Text="Пароль" Style="{StaticResource LabelText}"/>
-                <PasswordBox x:Name="PasswordInput" Style="{StaticResource PasswordBoxStyle}"/>
-
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Style="{StaticResource FormField}">
                 <TextBlock Text="Ім'я" Style="{StaticResource LabelText}"/>
-                <TextBox x:Name="FirstNameInput" Style="{StaticResource InputBox}"/>
-
+                <TextBox x:Name="FirstNameInput"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Style="{StaticResource FormField}">
                 <TextBlock Text="Прізвище" Style="{StaticResource LabelText}"/>
-                <TextBox x:Name="LastNameInput" Style="{StaticResource InputBox}"/>
-
-                <TextBlock Text="Телефон" Style="{StaticResource LabelText}"/>
-                <TextBox x:Name="PhoneInput" Style="{StaticResource InputBox}" Margin="0,0,0,20"/>
-
-                <Button x:Name="RegisterButton"
-                        Content="Зареєструватись"
-                        Style="{StaticResource PrimaryButton}"
-                        Click="RegisterButton_Click"/>
-
-                <TextBlock x:Name="StatusText" Style="{StaticResource ErrorText}"/>
+                <TextBox x:Name="LastNameInput"/>
             </StackPanel>
         </Grid>
-    </Border>
+
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Телефон" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="PhoneInput" Tag="+380XXXXXXXXX"/>
+        </StackPanel>
+
+        <Button x:Name="RegisterButton"
+                Content="Зареєструватися"
+                Style="{StaticResource PrimaryButton}"
+                IsDefault="True"
+                Margin="0,6,0,0"
+                Click="RegisterButton_Click"/>
+
+        <TextBlock x:Name="StatusText" Style="{StaticResource StatusText}"/>
+    </StackPanel>
 </Window>

@@ -22,7 +22,7 @@ namespace BiblioGo.Wpf.Views
             var year = int.TryParse(YearTextBox.Text.Trim(), out var parsedYear) ? parsedYear : 0;
 
             AddBookButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Додавання книги...";
 
             try
@@ -47,7 +47,7 @@ namespace BiblioGo.Wpf.Views
                 GenreTextBox.Clear();
                 YearTextBox.Clear();
                 DescriptionTextBox.Clear();
-                StatusTextBlock.Foreground = Brushes.Green;
+                StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                 StatusTextBlock.Text = $"Книгу додано до каталогу (№ {result.Value}).";
             }
             finally
@@ -58,7 +58,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

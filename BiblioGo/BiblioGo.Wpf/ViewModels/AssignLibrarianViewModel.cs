@@ -41,6 +41,13 @@ namespace BiblioGo.Wpf.ViewModels
         [ObservableProperty]
         private string _statusMessage = string.Empty;
 
+        // true — повідомлення про успіх (зелене), false — звичайне або помилка
+        [ObservableProperty]
+        private bool _isSuccess;
+
+        // Будь-яке нове повідомлення спочатку вважається не успіхом
+        partial void OnStatusMessageChanging(string value) => IsSuccess = false;
+
         // Поточна філія вибраного бібліотекаря
         public string CurrentLibraryText
         {
@@ -136,6 +143,7 @@ namespace BiblioGo.Wpf.ViewModels
             await LoadAsync();
             SelectedLibrarian = Librarians.FirstOrDefault(item => item.Id == librarian.Id);
             StatusMessage = $"Готово! {librarian.FullName} прив'язаний до філії «{library.Name}»";
+            IsSuccess = true;
         }
     }
 }

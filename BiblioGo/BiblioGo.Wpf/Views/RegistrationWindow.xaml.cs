@@ -16,7 +16,7 @@ namespace BiblioGo.Wpf.Views
         private async void RegisterButton_Click(object sender, RoutedEventArgs e)
         {
             RegisterButton.IsEnabled = false;
-            StatusText.Foreground = System.Windows.Media.Brushes.Red;
+            StatusText.Foreground = (System.Windows.Media.Brush)FindResource("ErrorBrush");
 
             try
             {
@@ -36,24 +36,13 @@ namespace BiblioGo.Wpf.Views
                     return;
                 }
                 PasswordInput.Clear();
-                StatusText.Foreground = System.Windows.Media.Brushes.Green;
+                StatusText.Foreground = (System.Windows.Media.Brush)FindResource("SuccessBrush");
                 StatusText.Text = $"Готово! Користувача створено, id: {result.Value}";
                 DialogResult = true;
             }
             finally
             {
                 RegisterButton.IsEnabled = true;
-            }
-        }
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
-        private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
-            {
-                DragMove();
             }
         }
     }

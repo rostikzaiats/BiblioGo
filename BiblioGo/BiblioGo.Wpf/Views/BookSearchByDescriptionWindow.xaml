@@ -6,50 +6,38 @@
         xmlns:vm="clr-namespace:BiblioGo.Wpf.ViewModels"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:BookSearchByDescriptionViewModel}"
-        Title="Пошук книги за ключовим словом в описі" Height="520" Width="820"
+        Title="Пошук книги за ключовим словом в описі" Width="880" Height="580" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner"
-        FocusManager.FocusedElement="{Binding ElementName=KeywordTextBox}">
+        FocusManager.FocusedElement="{Binding ElementName=KeywordTextBox}"
+        Style="{StaticResource ResizableDialogWindow}">
     <!-- MVVM: слово, результати і статус прив'язані до BookSearchByDescriptionViewModel, кнопка працює через Command -->
-    <DockPanel Margin="15">
+    <DockPanel>
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="Ключове слово в описі (наприклад, «війна» чи «кохання»):" FontWeight="Bold" Margin="0,0,0,5"/>
-            <DockPanel>
-                <!-- Command: кнопка неактивна, поки поле порожнє або поки триває пошук -->
-                <Button DockPanel.Dock="Right" Content="Знайти" Margin="10,0,0,0" Padding="15,3"
-                        IsDefault="True" Command="{Binding SearchCommand}"/>
-                <!-- PropertyChanged: ViewModel бачить текст одразу під час введення, тому кнопка вмикається відразу -->
-                <TextBox x:Name="KeywordTextBox" Height="25" VerticalContentAlignment="Center"
-                         Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}"/>
-            </DockPanel>
+            <TextBlock Text="Пошук за описом" Style="{StaticResource TitleText}"/>
+            <TextBlock Text="Знайдіть книги, в описі яких є потрібне слово, наприклад «війна» чи «кохання»" Style="{StaticResource SubtitleText}"/>
         </StackPanel>
 
-        <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" TextWrapping="Wrap" FontWeight="SemiBold"
-                   Text="{Binding StatusMessage}">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Foreground" Value="Black"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding HasError}" Value="True">
-                            <Setter Property="Foreground" Value="Red"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <WrapPanel DockPanel.Dock="Top">
+            <StackPanel Style="{StaticResource ToolbarField}">
+                <TextBlock Text="Ключове слово" Style="{StaticResource LabelText}"/>
+                <!-- PropertyChanged: ViewModel бачить текст одразу під час введення, тому кнопка вмикається відразу -->
+                <TextBox x:Name="KeywordTextBox" Width="360" Tag="Наприклад: кохання"
+                         Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+            <!-- Command: кнопка неактивна, поки поле порожнє або поки триває пошук -->
+            <Button Content="Знайти" Style="{StaticResource ToolbarButton}" IsDefault="True"
+                    Command="{Binding SearchCommand}"/>
+        </WrapPanel>
 
-        <DataGrid Margin="0,10,0,0" AutoGenerateColumns="False" IsReadOnly="True"
-                  HeadersVisibility="Column" ItemsSource="{Binding Books}">
+        <!-- Колір статусу перемикає DataTrigger на HasError у стилі StatusText -->
+        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource StatusText}" Text="{Binding StatusMessage}"/>
+
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" ItemsSource="{Binding Books}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="1.5*"/>
-                <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="*"/>
-                <DataGridTextColumn Header="Рік" Binding="{Binding Year}" Width="Auto"/>
-                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="3*">
-                    <DataGridTextColumn.ElementStyle>
-                        <Style TargetType="TextBlock">
-                            <Setter Property="TextWrapping" Value="Wrap"/>
-                        </Style>
-                    </DataGridTextColumn.ElementStyle>
-                </DataGridTextColumn>
+                <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="1.5*" ElementStyle="{StaticResource WrapCellText}"/>
+                <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="*" ElementStyle="{StaticResource WrapCellText}"/>
+                <DataGridTextColumn Header="Рік" Binding="{Binding Year}" Width="70"/>
+                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="3*" ElementStyle="{StaticResource WrapCellText}"/>
             </DataGrid.Columns>
         </DataGrid>
     </DockPanel>

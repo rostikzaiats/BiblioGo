@@ -61,7 +61,7 @@ namespace BiblioGo.Wpf.Views
         private async Task LoadLoansAsync(int userId)
         {
             ShowLoansButton.IsEnabled = false;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Завантаження...";
 
             try
@@ -93,7 +93,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
 

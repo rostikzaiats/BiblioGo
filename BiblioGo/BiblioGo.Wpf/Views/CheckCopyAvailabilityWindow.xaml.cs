@@ -53,7 +53,7 @@ namespace BiblioGo.Wpf.Views
 
             CheckButton.IsEnabled = false;
             DetailsPanel.Visibility = Visibility.Collapsed;
-            StatusTextBlock.Foreground = Brushes.Black;
+            StatusTextBlock.Foreground = (Brush)FindResource("TextSecondaryBrush");
             StatusTextBlock.Text = "Перевірка примірника...";
 
             try
@@ -88,7 +88,7 @@ namespace BiblioGo.Wpf.Views
 
             if (availability.IsAvailable)
             {
-                StatusTextBlock.Foreground = Brushes.Green;
+                StatusTextBlock.Foreground = (Brush)FindResource("SuccessBrush");
                 StatusTextBlock.Text = $"Примірник за заявкою {availability.LoanId} є на полиці — книгу можна видавати.";
                 return;
             }
@@ -109,7 +109,7 @@ namespace BiblioGo.Wpf.Views
 
         private void ShowError(string message)
         {
-            StatusTextBlock.Foreground = Brushes.Red;
+            StatusTextBlock.Foreground = (Brush)FindResource("ErrorBrush");
             StatusTextBlock.Text = message;
         }
     }

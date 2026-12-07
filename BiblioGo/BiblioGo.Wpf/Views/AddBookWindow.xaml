@@ -1,29 +1,54 @@
 <Window x:Class="BiblioGo.Wpf.Views.AddBookWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Додати нову книгу" Height="580" Width="440"
+        Title="Додати нову книгу" Width="480" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
-        FocusManager.FocusedElement="{Binding ElementName=TitleTextBox}">
-    <StackPanel Margin="20">
-        <TextBlock Text="Назва:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="TitleTextBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"/>
+        FocusManager.FocusedElement="{Binding ElementName=TitleTextBox}"
+        Style="{StaticResource DialogWindow}">
+    <StackPanel>
+        <TextBlock Text="Нова книга" Style="{StaticResource TitleText}"/>
+        <TextBlock Text="Заповніть дані книги для каталогу" Style="{StaticResource SubtitleText}"/>
 
-        <TextBlock Text="Автор:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="AuthorTextBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Назва" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="TitleTextBox" Tag="Назва книги"/>
+        </StackPanel>
 
-        <TextBlock Text="Жанр:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="GenreTextBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Автор" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="AuthorTextBox" Tag="Ім'я та прізвище автора"/>
+        </StackPanel>
 
-        <TextBlock Text="Рік видання:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="YearTextBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="140"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Style="{StaticResource FormField}">
+                <TextBlock Text="Жанр" Style="{StaticResource LabelText}"/>
+                <TextBox x:Name="GenreTextBox" Tag="Наприклад: Роман"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Style="{StaticResource FormField}">
+                <TextBlock Text="Рік видання" Style="{StaticResource LabelText}"/>
+                <TextBox x:Name="YearTextBox" Tag="2024"/>
+            </StackPanel>
+        </Grid>
 
-        <TextBlock Text="Опис (необов'язково):" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="DescriptionTextBox" Margin="0,0,0,15" Height="80"
-                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Опис (необов'язково)" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="DescriptionTextBox"
+                     Style="{StaticResource MultilineInputBox}"
+                     Tag="Коротко про що книга"/>
+        </StackPanel>
 
-        <Button x:Name="AddBookButton" Content="Додати книгу" Height="35" FontWeight="Bold"
-                IsDefault="True" Click="AddBookButton_Click"/>
+        <Button x:Name="AddBookButton"
+                Content="Додати книгу"
+                Style="{StaticResource PrimaryButton}"
+                IsDefault="True"
+                Margin="0,6,0,0"
+                Click="AddBookButton_Click"/>
 
-        <TextBlock x:Name="StatusTextBlock" Margin="0,15,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <TextBlock x:Name="StatusTextBlock" Style="{StaticResource StatusText}"/>
     </StackPanel>
 </Window>

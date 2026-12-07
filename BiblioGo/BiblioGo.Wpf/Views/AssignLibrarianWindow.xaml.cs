@@ -20,18 +20,5 @@ namespace BiblioGo.Wpf.Views
         {
             await _viewModel.LoadCommand.ExecuteAsync(null);
         }
-
-        private void CloseButton_Click(object sender, RoutedEventArgs e)
-        {
-            Close();
-        }
-
-        private void TitleBar_MouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-        {
-            if (e.ButtonState == System.Windows.Input.MouseButtonState.Pressed)
-            {
-                DragMove();
-            }
-        }
     }
 }

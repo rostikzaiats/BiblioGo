@@ -1,27 +1,44 @@
 ﻿<Window x:Class="BiblioGo.Wpf.Views.CheckCopyAvailabilityWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Перевірити наявність примірника перед видачею" Height="420" Width="420"
+        Title="Перевірити наявність примірника" Width="440" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         FocusManager.FocusedElement="{Binding ElementName=LoanIdTextBox}"
-        Loaded="Window_Loaded">
-    <StackPanel Margin="20">
-        <TextBlock Text="Бібліотекар:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBlock x:Name="LibrarianTextBlock" Margin="0,0,0,15" Height="25"/>
+        Loaded="Window_Loaded"
+        Style="{StaticResource DialogWindow}">
+    <StackPanel>
+        <TextBlock Text="Наявність примірника" Style="{StaticResource TitleText}"/>
+        <TextBlock Text="Перевірте, чи є примірник на полиці, перш ніж видавати книгу" Style="{StaticResource SubtitleText}"/>
 
-        <TextBlock Text="Номер заявки:" FontWeight="Bold" Margin="0,0,0,5"/>
-        <TextBox x:Name="LoanIdTextBox" Margin="0,0,0,15" Height="25" VerticalContentAlignment="Center"/>
-
-        <Button x:Name="CheckButton" Content="Перевірити наявність примірника" Height="35" FontWeight="Bold"
-                IsDefault="True" Click="CheckButton_Click"/>
-
-        <TextBlock x:Name="StatusTextBlock" Margin="0,15,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
-
-        <StackPanel x:Name="DetailsPanel" Margin="0,10,0,0" Visibility="Collapsed">
-            <TextBlock x:Name="BookTextBlock" TextWrapping="Wrap" Margin="0,0,0,5"/>
-            <TextBlock x:Name="LibraryTextBlock" TextWrapping="Wrap" Margin="0,0,0,5"/>
-            <TextBlock x:Name="InventoryNumberTextBlock" TextWrapping="Wrap" Margin="0,0,0,5"/>
-            <TextBlock x:Name="CopyStatusTextBlock" TextWrapping="Wrap"/>
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Бібліотекар" Style="{StaticResource LabelText}"/>
+            <Border Style="{StaticResource ReadOnlyField}">
+                <TextBlock x:Name="LibrarianTextBlock" Style="{StaticResource ValueText}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </Border>
         </StackPanel>
+
+        <StackPanel Style="{StaticResource FormField}">
+            <TextBlock Text="Номер заявки" Style="{StaticResource LabelText}"/>
+            <TextBox x:Name="LoanIdTextBox" Tag="Наприклад: 42"/>
+        </StackPanel>
+
+        <Button x:Name="CheckButton"
+                Content="Перевірити наявність"
+                Style="{StaticResource PrimaryButton}"
+                IsDefault="True"
+                Margin="0,6,0,0"
+                Click="CheckButton_Click"/>
+
+        <TextBlock x:Name="StatusTextBlock" Style="{StaticResource StatusText}"/>
+
+        <!-- Картку з даними примірника показує code-behind після успішної перевірки -->
+        <Border x:Name="DetailsPanel" Style="{StaticResource InfoCard}" Margin="0,14,0,0" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock x:Name="BookTextBlock" Style="{StaticResource ValueText}" Margin="0,0,0,6"/>
+                <TextBlock x:Name="LibraryTextBlock" Style="{StaticResource ValueText}" Margin="0,0,0,6"/>
+                <TextBlock x:Name="InventoryNumberTextBlock" Style="{StaticResource ValueText}" Margin="0,0,0,6"/>
+                <TextBlock x:Name="CopyStatusTextBlock" Style="{StaticResource ValueText}"/>
+            </StackPanel>
+        </Border>
     </StackPanel>
 </Window>
