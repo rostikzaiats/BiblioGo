@@ -213,6 +213,10 @@
                                     Content="Деактивувати філію"
                                     Style="{StaticResource SidebarButton}"
                                     Click="DeactivateLibraryButton_Click"/>
+                            <Button x:Name="AssignLibrarianButton"
+                                    Content="Прив'язати бібліотекаря до філії"
+                                    Style="{StaticResource SidebarButton}"
+                                    Click="AssignLibrarianButton_Click"/>
                             <Button x:Name="LogoutButton"
                                     Content="Вийти з акаунта"
                                     Foreground="{StaticResource ErrorBrush}"

@@ -113,6 +113,8 @@ namespace BiblioGo.Wpf
             services.AddTransient<EditLibraryWindow>();
             services.AddTransient<DeactivateLibraryViewModel>();
             services.AddTransient<DeactivateLibraryWindow>();
+            services.AddTransient<AssignLibrarianViewModel>();
+            services.AddTransient<AssignLibrarianWindow>();
 
             return services.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true });
         }

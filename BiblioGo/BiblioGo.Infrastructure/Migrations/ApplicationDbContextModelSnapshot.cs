@@ -166,6 +166,9 @@ namespace BiblioGo.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("LibraryId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("text");
@@ -181,6 +184,8 @@ namespace BiblioGo.Infrastructure.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("LibraryId");
 
                     b.ToTable("Users");
                 });
@@ -221,6 +226,15 @@ namespace BiblioGo.Infrastructure.Migrations
                     b.Navigation("BookCopy");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BiblioGo.Domain.Entities.User", b =>
+                {
+                    b.HasOne("BiblioGo.Domain.Entities.Library", "Library")
+                        .WithMany()
+                        .HasForeignKey("LibraryId");
+
+                    b.Navigation("Library");
                 });
 #pragma warning restore 612, 618
         }
