@@ -209,6 +209,10 @@
                                     Content="Редагувати філію"
                                     Style="{StaticResource SidebarButton}"
                                     Click="EditLibraryButton_Click"/>
+                            <Button x:Name="DeactivateLibraryButton"
+                                    Content="Деактивувати філію"
+                                    Style="{StaticResource SidebarButton}"
+                                    Click="DeactivateLibraryButton_Click"/>
                             <Button x:Name="LogoutButton"
                                     Content="Вийти з акаунта"
                                     Foreground="{StaticResource ErrorBrush}"

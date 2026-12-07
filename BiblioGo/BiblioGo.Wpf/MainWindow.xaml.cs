@@ -61,6 +61,7 @@ namespace BiblioGo.Wpf
             ChangeUserRoleButton.Visibility = ToVisibility(isAdmin);
             AddLibraryButton.Visibility = ToVisibility(isAdmin);
             EditLibraryButton.Visibility = ToVisibility(isAdmin);
+            DeactivateLibraryButton.Visibility = ToVisibility(isAdmin);
         }
 
         private static Visibility ToVisibility(bool visible)
@@ -212,6 +213,12 @@ namespace BiblioGo.Wpf
             var editLibraryWindow = _serviceProvider.GetRequiredService<EditLibraryWindow>();
             editLibraryWindow.Owner = this;
             editLibraryWindow.Show();
+        }
+        private void DeactivateLibraryButton_Click(object sender, RoutedEventArgs e)
+        {
+            var deactivateLibraryWindow = _serviceProvider.GetRequiredService<DeactivateLibraryWindow>();
+            deactivateLibraryWindow.Owner = this;
+            deactivateLibraryWindow.Show();
         }
         private void WriteOffBookCopyButton_Click(object sender, RoutedEventArgs e)
         {
