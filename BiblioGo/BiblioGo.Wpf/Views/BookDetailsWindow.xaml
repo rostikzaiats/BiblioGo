@@ -19,7 +19,8 @@
                           DisplayMemberPath="Name" SelectedValuePath="Id"
                           SelectionChanged="BookComboBox_SelectionChanged"/>
             </StackPanel>
-            <Button x:Name="ShowButton" Content="Показати" Style="{StaticResource ToolbarButton}" IsDefault="True"
+            <!-- Інформація з'являється сама після вибору книги; кнопка — щоб оновити наявність примірників -->
+            <Button x:Name="ShowButton" Content="Оновити" Style="{StaticResource ToolbarSecondaryButton}"
                     Click="ShowButton_Click"/>
         </WrapPanel>
 

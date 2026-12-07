@@ -1,31 +1,50 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using BiblioGo.Application.Books.Dtos;
 using BiblioGo.Application.Books.Queries;
 using BiblioGo.Application.Books.Services;
 using BiblioGo.Application.Lookups.Services;
+using BiblioGo.Wpf.Navigation;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BiblioGo.Wpf.Views
 {
-    // Вікно юз кейсу «Переглянути схожі книги»: читач обирає книгу і бачить інші книги того ж автора або жанру
+    // Вікно юз кейсу «Переглянути схожі книги»: читач обирає книгу і бачить інші книги того ж автора або жанру.
+    // Схожі з'являються одразу після вибору книги; подвійний клік відкриває інформацію про книгу
     public partial class SimilarBooksWindow : Window
     {
+        private const string SelectBookHint = "Оберіть книгу, яка сподобалась, і тут з'являться схожі на неї";
+
         private static readonly int[] TopOptions = [5, 10, 20];
 
         private readonly BookCatalogService _bookCatalogService;
         private readonly LookupService _lookupService;
 
-        public SimilarBooksWindow(BookCatalogService bookCatalogService, LookupService lookupService)
+        // Номер останнього запиту: відповідь на старіший запит (якщо книгу встигли змінити) ігноруємо
+        private int _requestVersion;
+
+        public SimilarBooksWindow(
+            BookCatalogService bookCatalogService,
+            LookupService lookupService,
+            IBookDetailsNavigator bookDetailsNavigator)
         {
             _bookCatalogService = bookCatalogService;
             _lookupService = lookupService;
+            OpenBookCommand = new RelayCommand<SimilarBookDto>(
+                book => bookDetailsNavigator.ShowBookDetails(book!.BookId),
+                book => book is not null);
             InitializeComponent();
         }
+
+        // Прив'язана до таблиці через behaviors:DataGridRowActivation.Command
+        public IRelayCommand<SimilarBookDto> OpenBookCommand { get; }
 
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             TopComboBox.ItemsSource = TopOptions;
             TopComboBox.SelectedItem = 10;
+            BooksDataGrid.Tag = SelectBookHint;
 
             ShowButton.IsEnabled = false;
             ShowInfo("Завантаження списку книг...");
@@ -42,14 +61,21 @@ namespace BiblioGo.Wpf.Views
             ShowButton.IsEnabled = true;
         }
 
-        // Обрано іншу книгу: ховаємо схожі на попередню, щоб їх не сплутати
-        private void BookComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        // Змінили книгу чи кількість — одразу показуємо схожі (якщо книгу вже обрано)
+        private async void Selection_Changed(object sender, SelectionChangedEventArgs e)
         {
-            BooksDataGrid.ItemsSource = null;
-            ShowInfo(string.Empty);
+            if (BookComboBox.SelectedValue is int)
+            {
+                await LoadSimilarBooksAsync();
+            }
         }
 
         private async void ShowButton_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadSimilarBooksAsync();
+        }
+
+        private async Task LoadSimilarBooksAsync()
         {
             // Нічого не обрано — 0, сервіс поверне помилку валідації «Оберіть книгу.»
             var query = new GetSimilarBooksQuery
@@ -58,24 +84,27 @@ namespace BiblioGo.Wpf.Views
                 Top = TopComboBox.SelectedItem is int top ? top : 0
             };
 
-            ShowButton.IsEnabled = false;
+            var requestVersion = ++_requestVersion;
             ShowInfo("Пошук схожих книг...");
 
             var result = await _bookCatalogService.GetSimilarBooksAsync(query);
 
-            ShowButton.IsEnabled = true;
+            if (requestVersion != _requestVersion)
+            {
+                return;
+            }
 
             if (result.IsFailure)
             {
                 BooksDataGrid.ItemsSource = null;
+                BooksDataGrid.Tag = SelectBookHint;
                 ShowError(result.Error);
                 return;
             }
 
+            BooksDataGrid.Tag = "Схожих книг у каталозі поки немає";
             BooksDataGrid.ItemsSource = result.Value;
-            ShowInfo(result.Value.Count == 0
-                ? "Схожих книг у каталозі поки немає."
-                : $"Знайдено схожих книг: {result.Value.Count}");
+            ShowInfo(result.Value.Count == 0 ? string.Empty : $"Знайдено схожих книг: {result.Value.Count}");
         }
 
         private void ShowInfo(string message)

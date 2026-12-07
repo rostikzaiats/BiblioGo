@@ -1,6 +1,7 @@
 using BiblioGo.Application.Books.Services;
 using BiblioGo.Application.Interfaces;
 using BiblioGo.Domain.Entities;
+using BiblioGo.Wpf.Navigation;
 using BiblioGo.Wpf.ViewModels;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -12,6 +13,7 @@ namespace BiblioGo.Wpf.Tests.ViewModels
     public class BookSearchByDescriptionViewModelTests
     {
         private readonly Mock<IBookRepository> _bookRepository = new();
+        private readonly Mock<IBookDetailsNavigator> _navigator = new();
         private readonly BookSearchByDescriptionViewModel _viewModel;
 
         public BookSearchByDescriptionViewModelTests()
@@ -22,7 +24,7 @@ namespace BiblioGo.Wpf.Tests.ViewModels
                 Mock.Of<ILibraryRepository>(),
                 NullLogger<BookCatalogService>.Instance);
 
-            _viewModel = new BookSearchByDescriptionViewModel(catalogService);
+            _viewModel = new BookSearchByDescriptionViewModel(catalogService, _navigator.Object);
         }
 
         [Theory]
@@ -80,7 +82,14 @@ namespace BiblioGo.Wpf.Tests.ViewModels
         }
 
         [Fact]
-        public async Task SearchCommand_NoBooksFound_ShowsNotFoundMessage()
+        public void EmptyListText_BeforeSearch_TellsWhatToDo()
+        {
+            // Assert
+            Assert.Equal("Введіть слово з опису книги, наприклад «кохання», і натисніть «Знайти»", _viewModel.EmptyListText);
+        }
+
+        [Fact]
+        public async Task SearchCommand_NoBooksFound_ShowsNotFoundMessageInEmptyTable()
         {
             // Arrange
             SetupSearchResult([]);
@@ -91,7 +100,28 @@ namespace BiblioGo.Wpf.Tests.ViewModels
 
             // Assert
             Assert.Empty(_viewModel.Books);
-            Assert.Equal("Книг з таким словом в описі не знайдено.", _viewModel.StatusMessage);
+            Assert.Equal("Книг з таким словом в описі не знайдено. Спробуйте інше слово", _viewModel.EmptyListText);
+            Assert.Equal(string.Empty, _viewModel.StatusMessage);
+        }
+
+        [Fact]
+        public void OpenBookDetailsCommand_BookActivated_OpensDetailsOfThatBook()
+        {
+            // Act
+            _viewModel.OpenBookDetailsCommand.Execute(CreateBook(5, "Собор"));
+
+            // Assert
+            _navigator.Verify(n => n.ShowBookDetails(5), Times.Once);
+        }
+
+        [Fact]
+        public void OpenBookDetailsCommand_NoBook_DoesNothing()
+        {
+            // Act
+            _viewModel.OpenBookDetailsCommand.Execute(null);
+
+            // Assert
+            _navigator.Verify(n => n.ShowBookDetails(It.IsAny<int>()), Times.Never);
         }
 
         [Fact]

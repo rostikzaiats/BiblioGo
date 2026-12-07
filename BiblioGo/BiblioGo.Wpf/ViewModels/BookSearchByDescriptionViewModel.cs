@@ -1,5 +1,6 @@
 using BiblioGo.Application.Books.Services;
 using BiblioGo.Domain.Entities;
+using BiblioGo.Wpf.Navigation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -9,11 +10,15 @@ namespace BiblioGo.Wpf.ViewModels
     // і бачить книги, в описі яких воно є. Вікно лише прив'язується до неї
     public partial class BookSearchByDescriptionViewModel : ObservableObject
     {
-        private readonly BookCatalogService _bookCatalogService;
+        private const string SearchHint = "Введіть слово з опису книги, наприклад «кохання», і натисніть «Знайти»";
 
-        public BookSearchByDescriptionViewModel(BookCatalogService bookCatalogService)
+        private readonly BookCatalogService _bookCatalogService;
+        private readonly IBookDetailsNavigator _bookDetailsNavigator;
+
+        public BookSearchByDescriptionViewModel(BookCatalogService bookCatalogService, IBookDetailsNavigator bookDetailsNavigator)
         {
             _bookCatalogService = bookCatalogService;
+            _bookDetailsNavigator = bookDetailsNavigator;
         }
 
         [ObservableProperty]
@@ -29,6 +34,10 @@ namespace BiblioGo.Wpf.ViewModels
         // true — StatusMessage показується червоним як помилка
         [ObservableProperty]
         private bool _hasError;
+
+        // Текст у порожній таблиці: підказка, що робити, або «не знайдено» після пошуку
+        [ObservableProperty]
+        private string _emptyListText = SearchHint;
 
         private bool CanSearch()
         {
@@ -47,15 +56,25 @@ namespace BiblioGo.Wpf.ViewModels
             if (result.IsFailure)
             {
                 Books = [];
+                EmptyListText = SearchHint;
                 HasError = true;
                 StatusMessage = result.Error;
                 return;
             }
 
             Books = result.Value;
-            StatusMessage = Books.Count == 0
-                ? "Книг з таким словом в описі не знайдено."
-                : $"Знайдено книг: {Books.Count}";
+            EmptyListText = "Книг з таким словом в описі не знайдено. Спробуйте інше слово";
+            StatusMessage = Books.Count == 0 ? string.Empty : $"Знайдено книг: {Books.Count}";
+        }
+
+        // Подвійний клік або Enter на книзі в таблиці
+        [RelayCommand]
+        private void OpenBookDetails(Book? book)
+        {
+            if (book is not null)
+            {
+                _bookDetailsNavigator.ShowBookDetails(book.Id);
+            }
         }
     }
 }
