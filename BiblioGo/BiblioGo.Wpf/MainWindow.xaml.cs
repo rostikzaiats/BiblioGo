@@ -25,7 +25,7 @@ namespace BiblioGo.Wpf
             _userService = userService;
             _session = session;
             InitializeComponent();
-            // Розгорнуте вікно без системної рамки не повинно закривати панель задач
+            // Розгорнуте вікно без истемної рамки не повинно закривати панель задач
             MaxHeight = SystemParameters.WorkArea.Height + 24;
             MaxWidth = SystemParameters.WorkArea.Width + 24;
             _catalogView = serviceProvider.GetRequiredService<BookCatalogView>();
