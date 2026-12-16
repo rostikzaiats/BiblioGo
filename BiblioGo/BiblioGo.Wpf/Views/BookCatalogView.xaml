@@ -104,7 +104,8 @@
                                     ElementStyle="{StaticResource WrapCellText}"/>
                 <DataGridTextColumn Header="Автор" Binding="{Binding Author}" SortMemberPath="Author" Width="1.4*"
                                     ElementStyle="{StaticResource WrapCellText}"/>
-                <DataGridTextColumn Header="Жанр" Binding="{Binding Genre}" SortMemberPath="Genre" Width="*"/>
+                <DataGridTextColumn Header="Жанр" Binding="{Binding Genre}" SortMemberPath="Genre" Width="*"
+                                    ElementStyle="{StaticResource WrapCellText}"/>
                 <DataGridTextColumn Header="Рік" Binding="{Binding Year}" SortMemberPath="Year" Width="70"/>
                 <DataGridTextColumn Header="Бібліотеки" Binding="{Binding Libraries}" CanUserSort="False" Width="1.6*"
                                     ElementStyle="{StaticResource WrapCellText}"/>

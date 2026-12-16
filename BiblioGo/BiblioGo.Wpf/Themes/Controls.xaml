@@ -915,7 +915,8 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="10"
                             Padding="1">
-                        <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False">
+                        <!-- CanContentScroll="False": прокрутка по пікселях, а не рядками, тож високі рядки не «стрибають» -->
+                        <ScrollViewer x:Name="DG_ScrollViewer" Focusable="False" CanContentScroll="False">
                             <ScrollViewer.Template>
                                 <ControlTemplate TargetType="ScrollViewer">
                                     <Grid>

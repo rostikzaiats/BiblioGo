@@ -110,28 +110,6 @@
                                     Style="{StaticResource NavButton}"
                                     Click="ChangePasswordButton_Click"/>
 
-                        <!-- Пункти адміністратора: видимість задає ApplyRole у code-behind -->
-                            <Button x:Name="ChangeUserRoleButton"
-                                    Content="Змінити роль користувача"
-                                    Style="{StaticResource NavButton}"
-                                    Click="ChangeUserRoleButton_Click"/>
-                            <Button x:Name="AddLibraryButton"
-                                    Content="Додати нову філію"
-                                    Style="{StaticResource NavButton}"
-                                    Click="AddLibraryButton_Click"/>
-                            <Button x:Name="EditLibraryButton"
-                                    Content="Редагувати філію"
-                                    Style="{StaticResource NavButton}"
-                                    Click="EditLibraryButton_Click"/>
-                            <Button x:Name="DeactivateLibraryButton"
-                                    Content="Деактивувати філію"
-                                    Style="{StaticResource NavButton}"
-                                    Click="DeactivateLibraryButton_Click"/>
-                            <Button x:Name="AssignLibrarianButton"
-                                    Content="Прив'язати бібліотекаря до філії"
-                                    Style="{StaticResource NavButton}"
-                                    Click="AssignLibrarianButton_Click"/>
-
                         <Border Style="{StaticResource Divider}"/>
                             <Button x:Name="LogoutButton"
                                     Content="Вийти з акаунта"
@@ -175,6 +153,13 @@
                             <TextBlock Text="Видачі" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
+                    <!-- Розділ лише для адміністратора: видимість задає ApplyRole у code-behind -->
+                    <Button x:Name="AdminSectionButton" Style="{StaticResource NavButton}" Click="AdminSectionButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7EF;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <TextBlock Text="Адміністрування" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Border>
 
@@ -198,6 +183,57 @@
                             Grid.Column="1"
                             Margin="24,4,24,20"
                             Visibility="Collapsed"/>
+
+            <!-- Розділ «Адміністрування» (лише адміністратор): керування користувачами і філіями мережі -->
+            <ScrollViewer x:Name="AdminSection"
+                          Grid.Column="1"
+                          Margin="24,4,12,20"
+                          Visibility="Collapsed"
+                          VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Користувачі" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button x:Name="ChangeUserRoleButton" Style="{StaticResource TileButton}" Click="ChangeUserRoleButton_Click">
+                            <StackPanel>
+                                <TextBlock Text="&#xE8FA;" Style="{StaticResource TileIcon}"/>
+                                <TextBlock Text="Змінити роль" Style="{StaticResource TileTitle}"/>
+                                <TextBlock Text="Призначити читача бібліотекарем чи адміністратором" Style="{StaticResource TileDescription}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="AssignLibrarianButton" Style="{StaticResource TileButton}" Click="AssignLibrarianButton_Click">
+                            <StackPanel>
+                                <TextBlock Text="&#xE716;" Style="{StaticResource TileIcon}"/>
+                                <TextBlock Text="Прив'язати бібліотекаря" Style="{StaticResource TileTitle}"/>
+                                <TextBlock Text="Вказати філію, у якій працює бібліотекар" Style="{StaticResource TileDescription}"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                    <TextBlock Text="Філії" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                    <WrapPanel>
+                        <Button x:Name="AddLibraryButton" Style="{StaticResource TileButton}" Click="AddLibraryButton_Click">
+                            <StackPanel>
+                                <TextBlock Text="&#xE710;" Style="{StaticResource TileIcon}"/>
+                                <TextBlock Text="Додати філію" Style="{StaticResource TileTitle}"/>
+                                <TextBlock Text="Нова бібліотека в мережі" Style="{StaticResource TileDescription}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="EditLibraryButton" Style="{StaticResource TileButton}" Click="EditLibraryButton_Click">
+                            <StackPanel>
+                                <TextBlock Text="&#xE70F;" Style="{StaticResource TileIcon}"/>
+                                <TextBlock Text="Редагувати філію" Style="{StaticResource TileTitle}"/>
+                                <TextBlock Text="Змінити назву, адресу чи контакти" Style="{StaticResource TileDescription}"/>
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="DeactivateLibraryButton" Style="{StaticResource TileButton}" Click="DeactivateLibraryButton_Click">
+                            <StackPanel>
+                                <TextBlock Text="&#xE7BA;" Style="{StaticResource TileIcon}" Foreground="{StaticResource ErrorBrush}"/>
+                                <TextBlock Text="Деактивувати філію" Style="{StaticResource TileTitle}"/>
+                                <TextBlock Text="Закрити філію для нових видач" Style="{StaticResource TileDescription}"/>
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
+                </StackPanel>
+            </ScrollViewer>
         </Grid>
     </Grid>
 </Window>

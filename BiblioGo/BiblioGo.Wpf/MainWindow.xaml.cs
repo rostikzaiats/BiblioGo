@@ -45,7 +45,6 @@ namespace BiblioGo.Wpf
                 return;
             }
 
-            ChangeUserRoleButton.Visibility = user.Role == UserRole.Administrator ? Visibility.Visible : Visibility.Collapsed;
             UserNameText.Text = $"{user.FirstName} {user.LastName}";
             AvatarText.Text = user.FirstName.Length > 0 ? user.FirstName[..1].ToUpper() : "?";
         }
@@ -53,12 +52,9 @@ namespace BiblioGo.Wpf
         {
             var isAdmin = role == UserRole.Administrator;
 
-            // тільки адмін (дії персоналу над книгами і видачами показують самі таблиці за роллю)
-            ChangeUserRoleButton.Visibility = ToVisibility(isAdmin);
-            AddLibraryButton.Visibility = ToVisibility(isAdmin);
-            EditLibraryButton.Visibility = ToVisibility(isAdmin);
-            DeactivateLibraryButton.Visibility = ToVisibility(isAdmin);
-            AssignLibrarianButton.Visibility = ToVisibility(isAdmin);
+            // Розділ «Адміністрування» бачить лише адміністратор
+            // (дії персоналу над книгами і видачами показують самі таблиці за роллю)
+            AdminSectionButton.Visibility = ToVisibility(isAdmin);
         }
 
         private static Visibility ToVisibility(bool visible)
@@ -117,15 +113,25 @@ namespace BiblioGo.Wpf
             ShowSection(LoansSection, "Видачі");
         }
 
+        private void AdminSectionButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_session.User?.Role == UserRole.Administrator)
+            {
+                ShowSection(AdminSection, "Адміністрування");
+            }
+        }
+
         private void ShowSection(FrameworkElement section, string title)
         {
             CatalogSection.Visibility = ToVisibility(section == CatalogSection);
             LoansSection.Visibility = ToVisibility(section == LoansSection);
+            AdminSection.Visibility = ToVisibility(section == AdminSection);
             SectionTitleText.Text = title;
 
             // Tag="Active" вмикає Trigger у стилі NavButton, який підсвічує відкритий розділ
             CatalogSectionButton.Tag = section == CatalogSection ? "Active" : null;
             LoanSectionButton.Tag = section == LoansSection ? "Active" : null;
+            AdminSectionButton.Tag = section == AdminSection ? "Active" : null;
         }
 
         private void UpdateUserProfileButton_Click(object sender, RoutedEventArgs e)
