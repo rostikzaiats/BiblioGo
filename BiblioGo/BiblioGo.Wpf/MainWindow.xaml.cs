@@ -50,7 +50,7 @@ namespace BiblioGo.Wpf
         }
         private void ApplyRole(UserRole role)
         {
-            var isAdmin = role == UserRole.Administrator; 
+            var isAdmin = role == UserRole.Administrator;
 
             // Розділ «Адміністрування» бачить лише адміністратор
             // (дії персоналу над книгами і видачами показують самі таблиці за роллю)
