@@ -1,0 +1,46 @@
+<UserControl x:Class="BiblioGo.Wpf.Views.PopularBooksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BiblioGo.Wpf.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:PopularBooksViewModel}"
+             Loaded="UserControl_Loaded">
+    <!-- Вкладка «Популярні» (MVVM, PopularBooksViewModel): рейтинг книг за кількістю видач -->
+    <DockPanel>
+        <WrapPanel DockPanel.Dock="Top">
+            <StackPanel Style="{StaticResource ToolbarField}">
+                <TextBlock Text="Період" Style="{StaticResource LabelText}"/>
+                <ComboBox Width="200" ItemsSource="{Binding Periods}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedPeriod}"/>
+            </StackPanel>
+            <StackPanel Style="{StaticResource ToolbarField}">
+                <TextBlock Text="Показати" Style="{StaticResource LabelText}"/>
+                <ComboBox Width="100" ItemsSource="{Binding TopOptions}" SelectedItem="{Binding SelectedTop}"/>
+            </StackPanel>
+        </WrapPanel>
+
+        <TextBlock DockPanel.Dock="Bottom" Text="{Binding StatusMessage}" Style="{StaticResource StatusText}"/>
+
+        <DataGrid AutoGenerateColumns="False" IsReadOnly="True" CanUserSortColumns="False" ItemsSource="{Binding Books}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№" Binding="{Binding Rank}" Width="50"/>
+                <DataGridTextColumn Header="Назва" Binding="{Binding Title}" Width="2*" ElementStyle="{StaticResource WrapCellText}"/>
+                <DataGridTextColumn Header="Автор" Binding="{Binding Author}" Width="1.4*"/>
+                <DataGridTextColumn Header="Жанр" Binding="{Binding Genre}" Width="*"/>
+                <DataGridTextColumn Header="Рік" Binding="{Binding Year}" Width="70"/>
+                <DataGridTextColumn Header="Видач" Binding="{Binding IssueCount}" Width="80"/>
+                <DataGridTemplateColumn Header="Дії" Width="Auto">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource RowIconButton}" Content="&#xE890;" ToolTip="Інформація про книгу"
+                                        Command="{Binding DataContext.ShowDetailsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                        CommandParameter="{Binding}"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</UserControl>

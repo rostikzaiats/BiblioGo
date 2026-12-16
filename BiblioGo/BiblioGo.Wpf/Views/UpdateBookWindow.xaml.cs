@@ -29,6 +29,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Книга, обрана в каталозі (іконка олівця): одразу підставляємо її і заповнюємо поля
+        public int? BookId { get; set; }
+
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             ShowInfo("Завантаження списку книг...");
@@ -36,6 +39,12 @@ namespace BiblioGo.Wpf.Views
             if (await LoadBooksAsync(null))
             {
                 ShowInfo(BookComboBox.Items.Count == 0 ? "У каталозі ще немає книг." : string.Empty);
+
+                // SelectionChanged сам підтягне дані книги в поля
+                if (BookId is int bookId)
+                {
+                    BookComboBox.SelectedValue = bookId;
+                }
             }
         }
 

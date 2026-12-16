@@ -13,10 +13,11 @@ namespace BiblioGo.Wpf
     /// </summary>
     public partial class MainWindow : Window
     {
-                private readonly IServiceProvider _serviceProvider;
+        private readonly IServiceProvider _serviceProvider;
         private readonly UserService _userService;
         private readonly ICurrentUserSession _session;
         private readonly BookCatalogView _catalogView;
+        private LoansView? _loansView;
 
         public MainWindow(IServiceProvider serviceProvider, UserService userService, ICurrentUserSession session)
         {
@@ -29,6 +30,7 @@ namespace BiblioGo.Wpf
             MaxWidth = SystemParameters.WorkArea.Width + 24;
             _catalogView = serviceProvider.GetRequiredService<BookCatalogView>();
             CatalogHost.Content = _catalogView;
+            PopularHost.Content = serviceProvider.GetRequiredService<PopularBooksView>();
             ShowSection(CatalogSection, "Каталог");
             ShowCurrentUser();
             ApplyRole(_session.User?.Role ?? UserRole.Reader); // ролі нема -> дефолт користувач
@@ -49,18 +51,9 @@ namespace BiblioGo.Wpf
         }
         private void ApplyRole(UserRole role)
         {
-            var isStaff = role is UserRole.Librarian or UserRole.Administrator;
             var isAdmin = role == UserRole.Administrator;
 
-            // тільки персонал
-            FundSectionButton.Visibility = ToVisibility(isStaff);
-            CheckCopyAvailabilityButton.Visibility = ToVisibility(isStaff);
-            ConfirmLoanIssueButton.Visibility = ToVisibility(isStaff);
-            ReturnBookButton.Visibility = ToVisibility(isStaff);
-            ChangeBookCopyStatusButton.Visibility = ToVisibility(isStaff);
-            LoanJournalButton.Visibility = ToVisibility(isStaff);
-
-            // тільки адмін
+            // тільки адмін (дії персоналу над книгами і видачами показують самі таблиці за роллю)
             ChangeUserRoleButton.Visibility = ToVisibility(isAdmin);
             AddLibraryButton.Visibility = ToVisibility(isAdmin);
             EditLibraryButton.Visibility = ToVisibility(isAdmin);
@@ -109,88 +102,32 @@ namespace BiblioGo.Wpf
 
             ((App)App.Current).Logout(this);
         }
-        // Повертаємось у каталог: оновлюємо його, бо у фонді могли додати чи видалити книги
+        // Повертаємось у каталог: оновлюємо його, бо у видачах могли змінитися примірники
         private async void CatalogSectionButton_Click(object sender, RoutedEventArgs e)
         {
             ShowSection(CatalogSection, "Каталог");
             await _catalogView.RefreshAsync();
         }
 
-        private void FundSectionButton_Click(object sender, RoutedEventArgs e)
-        {
-            ShowSection(FundSection, "Адміністрування фонду");
-        }
-
+        // Розділ «Видачі» створюємо при першому відкритті; далі таблиця оновлюється сама (подія Loaded)
         private void LoanSectionButton_Click(object sender, RoutedEventArgs e)
         {
-            ShowSection(LoanSection, "Видача та повернення книг");
+            _loansView ??= _serviceProvider.GetRequiredService<LoansView>();
+            LoansSection.Content = _loansView;
+            ShowSection(LoansSection, "Видачі");
         }
 
-        // Каталог займає весь простір і має власне гортання сторінок, інші розділи — у прокручуваній області
-        private void ShowSection(Panel section, string title)
+        private void ShowSection(FrameworkElement section, string title)
         {
-            CatalogSection.Visibility = Visibility.Collapsed;
-            FundSection.Visibility = Visibility.Collapsed;
-            LoanSection.Visibility = Visibility.Collapsed;
-
-            section.Visibility = Visibility.Visible;
-            OtherSectionsScrollViewer.Visibility = ToVisibility(section != CatalogSection);
+            CatalogSection.Visibility = ToVisibility(section == CatalogSection);
+            LoansSection.Visibility = ToVisibility(section == LoansSection);
             SectionTitleText.Text = title;
 
             // Tag="Active" вмикає Trigger у стилі NavButton, який підсвічує відкритий розділ
             CatalogSectionButton.Tag = section == CatalogSection ? "Active" : null;
-            FundSectionButton.Tag = section == FundSection ? "Active" : null;
-            LoanSectionButton.Tag = section == LoanSection ? "Active" : null;
+            LoanSectionButton.Tag = section == LoansSection ? "Active" : null;
         }
 
-        private void PopularBooksButton_Click(object sender, RoutedEventArgs e)
-        {
-            var popularBooksWindow = _serviceProvider.GetRequiredService<PopularBooksWindow>();
-            popularBooksWindow.Owner = this;
-            popularBooksWindow.Show();
-        }
-
-        private void BookSearchButton_Click(object sender, RoutedEventArgs e)
-        {
-            var bookSearchWindow = _serviceProvider.GetRequiredService<BookSearchWindow>();
-            bookSearchWindow.Owner = this;
-            bookSearchWindow.Show();
-        }
-
-        private void BookSearchByAuthorButton_Click(object sender, RoutedEventArgs e)
-        {
-            var bookSearchByAuthorWindow = _serviceProvider.GetRequiredService<BookSearchByAuthorWindow>();
-            bookSearchByAuthorWindow.Owner = this;
-            bookSearchByAuthorWindow.Show();
-        }
-
-        private void BookSearchByDescriptionButton_Click(object sender, RoutedEventArgs e)
-        {
-            var bookSearchByDescriptionWindow = _serviceProvider.GetRequiredService<BookSearchByDescriptionWindow>();
-            bookSearchByDescriptionWindow.Owner = this;
-            bookSearchByDescriptionWindow.Show();
-        }
-
-        private void BookDetailsButton_Click(object sender, RoutedEventArgs e)
-        {
-            var bookDetailsWindow = _serviceProvider.GetRequiredService<BookDetailsWindow>();
-            bookDetailsWindow.Owner = this;
-            bookDetailsWindow.Show();
-        }
-
-        private void SimilarBooksButton_Click(object sender, RoutedEventArgs e)
-        {
-            var similarBooksWindow = _serviceProvider.GetRequiredService<SimilarBooksWindow>();
-            similarBooksWindow.Owner = this;
-            similarBooksWindow.Show();
-        }
-
-        private void LibraryBooksButton_Click(object sender, RoutedEventArgs e)
-        {
-            var libraryBooksWindow = _serviceProvider.GetRequiredService<LibraryBooksWindow>();
-            libraryBooksWindow.Owner = this;
-            libraryBooksWindow.Show();
-        }
         private void UpdateUserProfileButton_Click(object sender, RoutedEventArgs e)
         {
             var updateUserProfileWindow = _serviceProvider.GetRequiredService<UpdateUserProfileWindow>();
@@ -234,103 +171,6 @@ namespace BiblioGo.Wpf
             var assignLibrarianWindow = _serviceProvider.GetRequiredService<AssignLibrarianWindow>();
             assignLibrarianWindow.Owner = this;
             assignLibrarianWindow.Show();
-        }
-        private void WriteOffBookCopyButton_Click(object sender, RoutedEventArgs e)
-        {
-            var writeOffWindow = _serviceProvider.GetRequiredService<BookCopyWriteOffWindow>();
-            writeOffWindow.Owner = this;
-            writeOffWindow.Show();
-        }
-
-        private void AddBookButton_Click(object sender, RoutedEventArgs e)
-        {
-            var addBookWindow = _serviceProvider.GetRequiredService<AddBookWindow>();
-            addBookWindow.Owner = this;
-            addBookWindow.Show();
-        }
-
-        private void UpdateBookButton_Click(object sender, RoutedEventArgs e)
-        {
-            var updateBookWindow = _serviceProvider.GetRequiredService<UpdateBookWindow>();
-            updateBookWindow.Owner = this;
-            updateBookWindow.Show();
-        }
-
-        private void DeleteBookButton_Click(object sender, RoutedEventArgs e)
-        {
-            var deleteBookWindow = _serviceProvider.GetRequiredService<DeleteBookWindow>();
-            deleteBookWindow.Owner = this;
-            deleteBookWindow.Show();
-        }
-
-        private void BookStockButton_Click(object sender, RoutedEventArgs e)
-        {
-            var bookStockWindow = _serviceProvider.GetRequiredService<BookStockWindow>();
-            bookStockWindow.Owner = this;
-            bookStockWindow.Show();
-        }
-
-        private void BookCopiesButton_Click(object sender, RoutedEventArgs e)
-        {
-            var bookCopiesWindow = _serviceProvider.GetRequiredService<BookCopiesWindow>();
-            bookCopiesWindow.Owner = this;
-            bookCopiesWindow.Show();
-        }
-
-        private void AddBookCopiesButton_Click(object sender, RoutedEventArgs e)
-        {
-            var addBookCopiesWindow = _serviceProvider.GetRequiredService<AddBookCopiesWindow>();
-            addBookCopiesWindow.Owner = this;
-            addBookCopiesWindow.Show();
-        }
-
-        private void CreateLoanRequestButton_Click(object sender, RoutedEventArgs e)
-        {
-            var loanRequestWindow = _serviceProvider.GetRequiredService<LoanRequestWindow>();
-            loanRequestWindow.Owner = this;
-            loanRequestWindow.Show();
-        }
-
-        private void UserLoansButton_Click(object sender, RoutedEventArgs e)
-        {
-            var userLoansWindow = _serviceProvider.GetRequiredService<UserLoansWindow>();
-            userLoansWindow.Owner = this;
-            userLoansWindow.Show();
-        }
-
-        private void CheckCopyAvailabilityButton_Click(object sender, RoutedEventArgs e)
-        {
-            var checkCopyAvailabilityWindow = _serviceProvider.GetRequiredService<CheckCopyAvailabilityWindow>();
-            checkCopyAvailabilityWindow.Owner = this;
-            checkCopyAvailabilityWindow.Show();
-        }
-
-        private void ConfirmLoanIssueButton_Click(object sender, RoutedEventArgs e)
-        {
-            var confirmLoanIssueWindow = _serviceProvider.GetRequiredService<ConfirmLoanIssueWindow>();
-            confirmLoanIssueWindow.Owner = this;
-            confirmLoanIssueWindow.Show();
-        }
-
-        private void ReturnBookButton_Click(object sender, RoutedEventArgs e)
-        {
-            var returnBookWindow = _serviceProvider.GetRequiredService<ReturnBookWindow>();
-            returnBookWindow.Owner = this;
-            returnBookWindow.Show();
-        }
-
-        private void ChangeBookCopyStatusButton_Click(object sender, RoutedEventArgs e)
-        {
-            var changeBookCopyStatusWindow = _serviceProvider.GetRequiredService<ChangeBookCopyStatusWindow>();
-            changeBookCopyStatusWindow.Owner = this;
-            changeBookCopyStatusWindow.Show();
-        }
-
-        private void LoanJournalButton_Click(object sender, RoutedEventArgs e)
-        {
-            var loanJournalWindow = _serviceProvider.GetRequiredService<LoanJournalWindow>();
-            loanJournalWindow.Owner = this;
-            loanJournalWindow.Show();
         }
     }
 }

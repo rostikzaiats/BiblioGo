@@ -12,7 +12,7 @@
             <TextBlock Text="Опис книги і де її можна взяти" Style="{StaticResource SubtitleText}"/>
         </StackPanel>
 
-        <WrapPanel DockPanel.Dock="Top">
+        <WrapPanel x:Name="SelectorPanel" DockPanel.Dock="Top">
             <StackPanel Style="{StaticResource ToolbarField}">
                 <TextBlock Text="Книга" Style="{StaticResource LabelText}"/>
                 <ComboBox x:Name="BookComboBox" Width="360"

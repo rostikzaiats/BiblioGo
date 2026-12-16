@@ -22,6 +22,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Заявка, обрана в таблиці видач: її номер підставляємо одразу
+        public int? LoanId { get; set; }
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             DueDatePicker.DisplayDateStart = DateTime.Today.AddDays(1);
@@ -37,6 +40,13 @@ namespace BiblioGo.Wpf.Views
             }
 
             LibrarianTextBlock.Text = $"{user.FirstName} {user.LastName}";
+
+            if (LoanId is int loanId)
+            {
+                LoanIdTextBox.Text = loanId.ToString();
+                LoanIdTextBox.IsReadOnly = true;
+                DueDatePicker.Focus();
+            }
         }
 
         private async void ConfirmIssueButton_Click(object sender, RoutedEventArgs e)

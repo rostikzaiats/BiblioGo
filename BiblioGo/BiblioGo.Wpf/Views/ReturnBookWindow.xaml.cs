@@ -20,6 +20,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Видача, обрана в таблиці видач: її номер підставляємо одразу
+        public int? LoanId { get; set; }
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             var user = _session.User;
@@ -32,6 +35,13 @@ namespace BiblioGo.Wpf.Views
             }
 
             LibrarianTextBlock.Text = $"{user.FirstName} {user.LastName}";
+
+            if (LoanId is int loanId)
+            {
+                LoanIdTextBox.Text = loanId.ToString();
+                LoanIdTextBox.IsReadOnly = true;
+                ReturnBookButton.Focus();
+            }
         }
 
         private async void ReturnBookButton_Click(object sender, RoutedEventArgs e)

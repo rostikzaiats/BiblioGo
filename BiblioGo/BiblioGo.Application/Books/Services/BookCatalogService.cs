@@ -20,6 +20,7 @@ namespace BiblioGo.Application.Books.Services
         public const int MaxCatalogPageNumber = 100_000;
         public const int MaxCatalogGenreLength = 50;
         public const int MinCatalogYear = 1000;
+        public const int MaxCatalogSearchLength = 200;
         public const int MaxPopularBooksTop = 50;
         public const int MaxSimilarBooksTop = 20;
         public const int MinSearchKeywordLength = 3;
@@ -165,35 +166,43 @@ namespace BiblioGo.Application.Books.Services
             };
         }
 
-        // Use case 1: переглянути каталог книг (фільтр за жанром і роком, сортування, сторінки)
+        // Use case 1: переглянути каталог книг (пошук за назвою/автором/описом, фільтр за жанром, роком і філією,
+        // сортування, сторінки)
         public async Task<Result<CatalogPageDto>> GetCatalogAsync(GetCatalogQuery query, CancellationToken cancellationToken = default)
         {
             var genre = string.IsNullOrWhiteSpace(query.Genre) ? null : query.Genre.Trim();
-            var validationError = ValidateCatalogQuery(query, genre, out var year);
+            var searchText = string.IsNullOrWhiteSpace(query.SearchText) ? null : query.SearchText.Trim();
+            var validationError = ValidateCatalogQuery(query, genre, searchText, out var year);
 
             if (validationError is not null)
             {
                 _logger.LogWarning(
-                    "Catalog view rejected: {ValidationError} (page {PageNumber}, size {PageSize}, genre {Genre}, year {Year}, sort {SortBy})",
+                    "Catalog view rejected: {ValidationError} (page {PageNumber}, size {PageSize}, genre {Genre}, year {Year}, library {LibraryId}, sort {SortBy})",
                     validationError,
                     query.PageNumber,
                     query.PageSize,
                     query.Genre,
                     query.Year,
+                    query.LibraryId,
                     query.SortBy);
                 return Result.Failure<CatalogPageDto>(validationError);
             }
 
+            var filter = new CatalogFilter(genre, year, searchText, query.SearchField, query.LibraryId);
+
             _logger.LogInformation(
-                "Loading catalog page {PageNumber} (genre {Genre}, year {Year}, sort {SortBy})",
+                "Loading catalog page {PageNumber} (genre {Genre}, year {Year}, search {SearchField} {SearchText}, library {LibraryId}, sort {SortBy})",
                 query.PageNumber,
                 genre,
                 year,
+                query.SearchField,
+                searchText,
+                query.LibraryId,
                 query.SortBy);
 
-            var totalCount = await _bookRepository.CountCatalogAsync(genre, year, cancellationToken);
+            var totalCount = await _bookRepository.CountCatalogAsync(filter, cancellationToken);
             var skip = (query.PageNumber - 1) * query.PageSize;
-            var books = await _bookRepository.GetCatalogPageAsync(genre, year, query.SortBy, skip, query.PageSize, cancellationToken);
+            var books = await _bookRepository.GetCatalogPageAsync(filter, query.SortBy, skip, query.PageSize, cancellationToken);
 
             _logger.LogInformation(
                 "Loaded catalog page {PageNumber}: {BookCount} of {TotalCount} book(s)",
@@ -358,13 +367,28 @@ namespace BiblioGo.Application.Books.Services
             };
         }
 
-        private static string? ValidateCatalogQuery(GetCatalogQuery query, string? genre, out int? year)
+        private static string? ValidateCatalogQuery(GetCatalogQuery query, string? genre, string? searchText, out int? year)
         {
             year = null;
 
             if (!Enum.IsDefined(query.SortBy))
             {
                 return "Оберіть спосіб сортування.";
+            }
+
+            if (!Enum.IsDefined(query.SearchField))
+            {
+                return "Оберіть, де шукати: у назві, авторі чи описі.";
+            }
+
+            if (searchText is not null && searchText.Length > MaxCatalogSearchLength)
+            {
+                return $"Текст пошуку не може бути довшим за {MaxCatalogSearchLength} символів.";
+            }
+
+            if (query.LibraryId is <= 0)
+            {
+                return "Оберіть бібліотеку зі списку.";
             }
 
             if (query.PageNumber < 1 || query.PageNumber > MaxCatalogPageNumber)

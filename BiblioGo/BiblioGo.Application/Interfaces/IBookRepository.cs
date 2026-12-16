@@ -7,17 +7,16 @@ namespace BiblioGo.Application.Interfaces
 {
     public interface IBookRepository
     {
-        // Use case 1: одна сторінка каталогу (skip/take) з опційними фільтрами за жанром і роком та сортуванням
-        Task<IReadOnlyList<Book>> GetCatalogPageAsync(
-            string? genre,
-            int? year,
+        // Use case 1: одна сторінка каталогу (skip/take) з фільтрами (жанр, рік, пошук, філія) та сортуванням
+        Task<IReadOnlyList<CatalogBookDto>> GetCatalogPageAsync(
+            CatalogFilter filter,
             CatalogSortBy sortBy,
             int skip,
             int take,
             CancellationToken cancellationToken = default);
 
         // Use case 1: скільки книг підходить під фільтри (для кількості сторінок)
-        Task<int> CountCatalogAsync(string? genre, int? year, CancellationToken cancellationToken = default);
+        Task<int> CountCatalogAsync(CatalogFilter filter, CancellationToken cancellationToken = default);
 
         // Use case 1: усі жанри каталогу для випадайки фільтра, за алфавітом
         Task<IReadOnlyList<string>> GetGenresAsync(CancellationToken cancellationToken = default);

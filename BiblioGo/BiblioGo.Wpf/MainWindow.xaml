@@ -109,10 +109,6 @@
                                     Content="Змінити пароль"
                                     Style="{StaticResource NavButton}"
                                     Click="ChangePasswordButton_Click"/>
-                            <Button x:Name="UserLoansButton"
-                                    Content="Мої позики"
-                                    Style="{StaticResource NavButton}"
-                                    Click="UserLoansButton_Click"/>
 
                         <!-- Пункти адміністратора: видимість задає ApplyRole у code-behind -->
                             <Button x:Name="ChangeUserRoleButton"
@@ -173,141 +169,35 @@
                             <TextBlock Text="Каталог" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="FundSectionButton" Style="{StaticResource NavButton}" Click="FundSectionButton_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <TextBlock Text="Фонд" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </Button>
                     <Button x:Name="LoanSectionButton" Style="{StaticResource NavButton}" Click="LoanSectionButton_Click">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="14" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                            <TextBlock Text="Видача та повернення" VerticalAlignment="Center"/>
+                            <TextBlock Text="Видачі" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
             </Border>
 
-            <!-- Розділ «Каталог»: каталог книг постійно на екрані, інші дії — компактні кнопки над ним -->
-            <DockPanel x:Name="CatalogSection"
-                       Grid.Column="1"
-                       Margin="24,4,24,20">
-                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <Button x:Name="PopularBooksButton" Content="Популярні книги" Style="{StaticResource ChipButton}" Click="PopularBooksButton_Click"/>
-                    <Button x:Name="BookSearchButton" Content="Пошук за назвою" Style="{StaticResource ChipButton}" Click="BookSearchButton_Click"/>
-                    <Button x:Name="BookSearchByAuthorButton" Content="Пошук за автором" Style="{StaticResource ChipButton}" Click="BookSearchByAuthorButton_Click"/>
-                    <Button x:Name="BookSearchByDescriptionButton" Content="Пошук за описом" Style="{StaticResource ChipButton}" Click="BookSearchByDescriptionButton_Click"/>
-                    <Button x:Name="BookDetailsButton" Content="Інформація про книгу" Style="{StaticResource ChipButton}" Click="BookDetailsButton_Click"/>
-                    <Button x:Name="SimilarBooksButton" Content="Схожі книги" Style="{StaticResource ChipButton}" Click="SimilarBooksButton_Click"/>
-                    <Button x:Name="LibraryBooksButton" Content="Книги в бібліотеці" Style="{StaticResource ChipButton}" Click="LibraryBooksButton_Click"/>
-                </WrapPanel>
-                <ContentControl x:Name="CatalogHost"/>
-            </DockPanel>
+            <!--
+                Розділ «Каталог»: вкладки замість окремих вікон. «Усі книги» — пошук, фільтри і дії над книгою
+                (для працівників — і керування фондом), «Популярні» — рейтинг за кількістю видач
+            -->
+            <TabControl x:Name="CatalogSection"
+                        Grid.Column="1"
+                        Margin="24,0,24,20">
+                <TabItem Header="Усі книги">
+                    <ContentControl x:Name="CatalogHost"/>
+                </TabItem>
+                <TabItem Header="Популярні">
+                    <ContentControl x:Name="PopularHost"/>
+                </TabItem>
+            </TabControl>
 
-            <!-- Розділи «Фонд» і «Видача»: плитки з іконкою, назвою і поясненням -->
-            <ScrollViewer x:Name="OtherSectionsScrollViewer"
-                          Grid.Column="1"
-                          Margin="24,4,12,20"
-                          Visibility="Collapsed"
-                          VerticalScrollBarVisibility="Auto">
-                <Grid>
-                    <WrapPanel x:Name="FundSection" Visibility="Collapsed">
-                        <Button x:Name="AddBookButton" Style="{StaticResource TileButton}" Click="AddBookButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE710;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Додати нову книгу" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Нова позиція в каталозі мережі" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="UpdateBookButton" Style="{StaticResource TileButton}" Click="UpdateBookButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE70F;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Редагувати книгу" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Змінити назву, автора, жанр чи опис" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="DeleteBookButton" Style="{StaticResource TileButton}" Click="DeleteBookButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE74D;" Style="{StaticResource TileIcon}" Foreground="{StaticResource ErrorBrush}"/>
-                                <TextBlock Text="Видалити книгу" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Прибрати книгу з каталогу разом з примірниками" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="AddBookCopiesButton" Style="{StaticResource TileButton}" Click="AddBookCopiesButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xECC8;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Додати примірники" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Поповнити фонд філії новими примірниками" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="BookStockButton" Style="{StaticResource TileButton}" Click="BookStockButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE9D2;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Залишки книги" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Скільки примірників доступно, видано і списано" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="BookCopiesButton" Style="{StaticResource TileButton}" Click="BookCopiesButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE8FD;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Примірники книги" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Список примірників з філією і статусом" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="WriteOffBookCopyButton" Style="{StaticResource TileButton}" Click="WriteOffBookCopyButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE711;" Style="{StaticResource TileIcon}" Foreground="{StaticResource ErrorBrush}"/>
-                                <TextBlock Text="Списати примірник" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Вивести пошкоджений чи втрачений примірник" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                    </WrapPanel>
-                    <WrapPanel x:Name="LoanSection" Visibility="Collapsed">
-                        <Button x:Name="CreateLoanRequestButton" Style="{StaticResource TileButton}" Click="CreateLoanRequestButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE8A5;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Заявка на книгу" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Забронювати книгу в зручній філії" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="CheckCopyAvailabilityButton" Style="{StaticResource TileButton}" Click="CheckCopyAvailabilityButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE721;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Перевірити наявність" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Чи є примірник на полиці перед видачею" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="ConfirmLoanIssueButton" Style="{StaticResource TileButton}" Click="ConfirmLoanIssueButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE73E;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Оформити видачу" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Підтвердити заявку і вказати термін повернення" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="ReturnBookButton" Style="{StaticResource TileButton}" Click="ReturnBookButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE7A7;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Оформити повернення" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Прийняти книгу від читача" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="ChangeBookCopyStatusButton" Style="{StaticResource TileButton}" Click="ChangeBookCopyStatusButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE8AB;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Статус примірника" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Змінити статус за інвентарним номером" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                        <Button x:Name="LoanJournalButton" Style="{StaticResource TileButton}" Click="LoanJournalButton_Click">
-                            <StackPanel>
-                                <TextBlock Text="&#xE81C;" Style="{StaticResource TileIcon}"/>
-                                <TextBlock Text="Журнал позик" Style="{StaticResource TileTitle}"/>
-                                <TextBlock Text="Усі видачі філії з фільтрами і сторінками" Style="{StaticResource TileDescription}"/>
-                            </StackPanel>
-                        </Button>
-                    </WrapPanel>
-                </Grid>
-            </ScrollViewer>
+            <!-- Розділ «Видачі»: одна таблиця заявок і позик з діями-іконками -->
+            <ContentControl x:Name="LoansSection"
+                            Grid.Column="1"
+                            Margin="24,4,24,20"
+                            Visibility="Collapsed"/>
         </Grid>
     </Grid>
 </Window>

@@ -22,6 +22,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Книга, обрана в каталозі: її одразу підставляємо у випадайку і шукаємо схожі
+        public int? BookId { get; set; }
+
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             TopComboBox.ItemsSource = TopOptions;
@@ -40,6 +43,12 @@ namespace BiblioGo.Wpf.Views
             BookComboBox.ItemsSource = booksResult.Value;
             ShowInfo(booksResult.Value.Count == 0 ? "У каталозі ще немає книг." : string.Empty);
             ShowButton.IsEnabled = true;
+
+            if (BookId is int bookId)
+            {
+                BookComboBox.SelectedValue = bookId;
+                await ShowSimilarAsync();
+            }
         }
 
         // Обрано іншу книгу: ховаємо схожі на попередню, щоб їх не сплутати
@@ -50,6 +59,11 @@ namespace BiblioGo.Wpf.Views
         }
 
         private async void ShowButton_Click(object sender, RoutedEventArgs e)
+        {
+            await ShowSimilarAsync();
+        }
+
+        private async Task ShowSimilarAsync()
         {
             // Нічого не обрано — 0, сервіс поверне помилку валідації «Оберіть книгу.»
             var query = new GetSimilarBooksQuery

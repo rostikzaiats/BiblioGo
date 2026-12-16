@@ -20,8 +20,18 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Книга, обрана в каталозі (іконка «ока»): тоді випадайка не потрібна, одразу показуємо інформацію
+        public int? BookId { get; set; }
+
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            if (BookId is int bookId)
+            {
+                SelectorPanel.Visibility = Visibility.Collapsed;
+                await LoadDetailsAsync(bookId);
+                return;
+            }
+
             ShowButton.IsEnabled = false;
             ShowInfo("Завантаження списку книг...");
 
@@ -50,11 +60,15 @@ namespace BiblioGo.Wpf.Views
             var bookId = BookComboBox.SelectedValue is int selectedId ? selectedId : 0;
 
             ShowButton.IsEnabled = false;
+            await LoadDetailsAsync(bookId);
+            ShowButton.IsEnabled = true;
+        }
+
+        private async Task LoadDetailsAsync(int bookId)
+        {
             ShowInfo("Завантаження...");
 
             var result = await _bookCatalogService.GetBookDetailsAsync(bookId);
-
-            ShowButton.IsEnabled = true;
 
             if (result.IsFailure)
             {

@@ -1,7 +1,7 @@
+using BiblioGo.Application.Books.Dtos;
 using BiblioGo.Application.Books.Queries;
 using BiblioGo.Application.Books.Services;
 using BiblioGo.Application.Interfaces;
-using BiblioGo.Domain.Entities;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
@@ -11,6 +11,8 @@ namespace BiblioGo.Tests.Books.Services
     public class BookCatalogServiceCatalogTests
     {
         private const string LoadFailedMessage = "Не вдалося завантажити каталог. Спробуйте пізніше.";
+
+        private static readonly CatalogFilter NoFilter = new(null, null, null, CatalogSearchField.Title, null);
 
         private readonly Mock<IBookRepository> _bookRepository = new();
         private readonly BookCatalogService _service;
@@ -28,7 +30,7 @@ namespace BiblioGo.Tests.Books.Services
         public async Task GetCatalogAsync_DefaultQuery_ReturnsSuccessWithBooksFromRepository()
         {
             // Arrange
-            IReadOnlyList<Book> expectedBooks = [CreateBook(1, "Кобзар"), CreateBook(2, "Лісова пісня")];
+            IReadOnlyList<CatalogBookDto> expectedBooks = [CreateBook(1, "Кобзар"), CreateBook(2, "Лісова пісня")];
             SetupCatalog(expectedBooks, totalCount: 2);
 
             // Act
@@ -74,7 +76,7 @@ namespace BiblioGo.Tests.Books.Services
 
             // Assert
             _bookRepository.Verify(
-                r => r.GetCatalogPageAsync(null, null, CatalogSortBy.Title, expectedSkip, pageSize, It.IsAny<CancellationToken>()),
+                r => r.GetCatalogPageAsync(NoFilter, CatalogSortBy.Title, expectedSkip, pageSize, It.IsAny<CancellationToken>()),
                 Times.Once);
         }
 
@@ -84,14 +86,15 @@ namespace BiblioGo.Tests.Books.Services
             // Arrange
             SetupCatalog([], totalCount: 0);
             var query = new GetCatalogQuery { Genre = "  Поезія ", Year = " 1840 ", SortBy = CatalogSortBy.YearNewest };
+            var expectedFilter = new CatalogFilter("Поезія", 1840, null, CatalogSearchField.Title, null);
 
             // Act
             await _service.GetCatalogAsync(query);
 
             // Assert
-            _bookRepository.Verify(r => r.CountCatalogAsync("Поезія", 1840, It.IsAny<CancellationToken>()), Times.Once);
+            _bookRepository.Verify(r => r.CountCatalogAsync(expectedFilter, It.IsAny<CancellationToken>()), Times.Once);
             _bookRepository.Verify(
-                r => r.GetCatalogPageAsync("Поезія", 1840, CatalogSortBy.YearNewest, 0, 10, It.IsAny<CancellationToken>()),
+                r => r.GetCatalogPageAsync(expectedFilter, CatalogSortBy.YearNewest, 0, 10, It.IsAny<CancellationToken>()),
                 Times.Once);
         }
 
@@ -109,7 +112,7 @@ namespace BiblioGo.Tests.Books.Services
 
             // Assert
             Assert.True(result.IsSuccess);
-            _bookRepository.Verify(r => r.CountCatalogAsync(null, null, It.IsAny<CancellationToken>()), Times.Once);
+            _bookRepository.Verify(r => r.CountCatalogAsync(NoFilter, It.IsAny<CancellationToken>()), Times.Once);
         }
 
         [Fact]
@@ -248,11 +251,11 @@ namespace BiblioGo.Tests.Books.Services
 
             // Assert
             _bookRepository.Verify(
-                r => r.CountCatalogAsync(It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()),
+                r => r.CountCatalogAsync(It.IsAny<CatalogFilter>(), It.IsAny<CancellationToken>()),
                 Times.Never);
             _bookRepository.Verify(
                 r => r.GetCatalogPageAsync(
-                    It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<CatalogSortBy>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
+                    It.IsAny<CatalogFilter>(), It.IsAny<CatalogSortBy>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()),
                 Times.Never);
         }
 
@@ -262,7 +265,7 @@ namespace BiblioGo.Tests.Books.Services
             // Arrange
             var canceledException = new OperationCanceledException();
             _bookRepository
-                .Setup(r => r.CountCatalogAsync(It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+                .Setup(r => r.CountCatalogAsync(It.IsAny<CatalogFilter>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(canceledException);
 
             // Act
@@ -270,6 +273,86 @@ namespace BiblioGo.Tests.Books.Services
 
             // Assert
             Assert.Same(canceledException, exception);
+        }
+
+        [Theory]
+        [InlineData(CatalogSearchField.Title)]
+        [InlineData(CatalogSearchField.Author)]
+        [InlineData(CatalogSearchField.Description)]
+        public async Task GetCatalogAsync_SearchAndLibrary_PassedToRepositoryTrimmed(CatalogSearchField searchField)
+        {
+            // Arrange
+            SetupCatalog([], totalCount: 0);
+            var query = new GetCatalogQuery { SearchText = "  кобзар ", SearchField = searchField, LibraryId = 3 };
+            var expectedFilter = new CatalogFilter(null, null, "кобзар", searchField, 3);
+
+            // Act
+            var result = await _service.GetCatalogAsync(query);
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _bookRepository.Verify(r => r.CountCatalogAsync(expectedFilter, It.IsAny<CancellationToken>()), Times.Once);
+            _bookRepository.Verify(
+                r => r.GetCatalogPageAsync(expectedFilter, CatalogSortBy.Title, 0, 10, It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Theory]
+        [InlineData(CatalogSortBy.TitleDescending)]
+        [InlineData(CatalogSortBy.AuthorDescending)]
+        [InlineData(CatalogSortBy.Genre)]
+        [InlineData(CatalogSortBy.GenreDescending)]
+        public async Task GetCatalogAsync_ColumnSortOrders_PassedToRepository(CatalogSortBy sortBy)
+        {
+            // Arrange
+            SetupCatalog([], totalCount: 0);
+
+            // Act
+            var result = await _service.GetCatalogAsync(new GetCatalogQuery { SortBy = sortBy });
+
+            // Assert
+            Assert.True(result.IsSuccess);
+            _bookRepository.Verify(
+                r => r.GetCatalogPageAsync(NoFilter, sortBy, 0, 10, It.IsAny<CancellationToken>()),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task GetCatalogAsync_SearchTextTooLong_ReturnsFailureWithSearchMessage()
+        {
+            // Arrange
+            var tooLongText = new string('а', BookCatalogService.MaxCatalogSearchLength + 1);
+
+            // Act
+            var result = await _service.GetCatalogAsync(new GetCatalogQuery { SearchText = tooLongText });
+
+            // Assert
+            Assert.True(result.IsFailure);
+            Assert.Equal($"Текст пошуку не може бути довшим за {BookCatalogService.MaxCatalogSearchLength} символів.", result.Error);
+        }
+
+        [Fact]
+        public async Task GetCatalogAsync_UnknownSearchField_ReturnsFailureWithSearchFieldMessage()
+        {
+            // Act
+            var result = await _service.GetCatalogAsync(new GetCatalogQuery { SearchField = (CatalogSearchField)99 });
+
+            // Assert
+            Assert.True(result.IsFailure);
+            Assert.Equal("Оберіть, де шукати: у назві, авторі чи описі.", result.Error);
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-5)]
+        public async Task GetCatalogAsync_InvalidLibraryId_ReturnsFailureWithLibraryMessage(int libraryId)
+        {
+            // Act
+            var result = await _service.GetCatalogAsync(new GetCatalogQuery { LibraryId = libraryId });
+
+            // Assert
+            Assert.True(result.IsFailure);
+            Assert.Equal("Оберіть бібліотеку зі списку.", result.Error);
         }
 
         [Fact]
@@ -287,20 +370,20 @@ namespace BiblioGo.Tests.Books.Services
             Assert.Equal(genres, result.Value);
         }
 
-        private void SetupCatalog(IReadOnlyList<Book> books, int totalCount)
+        private void SetupCatalog(IReadOnlyList<CatalogBookDto> books, int totalCount)
         {
             _bookRepository
-                .Setup(r => r.CountCatalogAsync(It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+                .Setup(r => r.CountCatalogAsync(It.IsAny<CatalogFilter>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(totalCount);
             _bookRepository
                 .Setup(r => r.GetCatalogPageAsync(
-                    It.IsAny<string?>(), It.IsAny<int?>(), It.IsAny<CatalogSortBy>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+                    It.IsAny<CatalogFilter>(), It.IsAny<CatalogSortBy>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(books);
         }
 
-        private static Book CreateBook(int id, string title)
+        private static CatalogBookDto CreateBook(int id, string title)
         {
-            return new Book { Id = id, Title = title, Author = "Автор", Genre = "Поезія", Year = 1840 };
+            return new CatalogBookDto { Id = id, Title = title, Author = "Автор", Genre = "Поезія", Year = 1840, Libraries = "Центральна" };
         }
     }
 }

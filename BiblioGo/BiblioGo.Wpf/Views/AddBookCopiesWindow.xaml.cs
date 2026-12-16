@@ -20,6 +20,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Книга, для якої відкрито вікно примірників: одразу підставляємо її у випадайку
+        public int? BookId { get; set; }
+
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             AddCopiesButton.IsEnabled = false;
@@ -43,6 +46,12 @@ namespace BiblioGo.Wpf.Views
             BookComboBox.ItemsSource = booksResult.Value;
             LibraryComboBox.ItemsSource = librariesResult.Value;
             StatusTextBlock.Text = string.Empty;
+
+            if (BookId is int bookId)
+            {
+                BookComboBox.SelectedValue = bookId;
+                LibraryComboBox.Focus();
+            }
             AddCopiesButton.IsEnabled = true;
         }
 

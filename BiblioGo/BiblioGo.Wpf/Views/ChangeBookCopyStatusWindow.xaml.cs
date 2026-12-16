@@ -29,6 +29,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Примірник, обраний у таблиці примірників: інвентарний номер підставляємо одразу
+        public int? InventoryNumber { get; set; }
+
         private void Window_Loaded(object sender, RoutedEventArgs e)
         {
             StatusComboBox.ItemsSource = StatusOptions;
@@ -44,6 +47,13 @@ namespace BiblioGo.Wpf.Views
             }
 
             LibrarianTextBlock.Text = $"{user.FirstName} {user.LastName}";
+
+            if (InventoryNumber is int inventoryNumber)
+            {
+                InventoryNumberTextBox.Text = inventoryNumber.ToString();
+                InventoryNumberTextBox.IsReadOnly = true;
+                StatusComboBox.Focus();
+            }
         }
 
         private async void ChangeStatusButton_Click(object sender, RoutedEventArgs e)

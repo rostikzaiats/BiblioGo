@@ -18,10 +18,10 @@ namespace BiblioGo.Infrastructure.Repositories
             _contextFactory = contextFactory;
         }
 
-        // Use case 1: сторінка каталогу. Сортування завжди має другий ключ (назву), щоб порядок між сторінками був стабільним
-        public async Task<IReadOnlyList<Book>> GetCatalogPageAsync(
-            string? genre,
-            int? year,
+        // Use case 1: сторінка каталогу. Сортування завжди має другий ключ, щоб порядок між сторінками був стабільним.
+        // Для кожної книги на сторінці додаємо назви активних філій, де є її не списані примірники
+        public async Task<IReadOnlyList<CatalogBookDto>> GetCatalogPageAsync(
+            CatalogFilter filter,
             CatalogSortBy sortBy,
             int skip,
             int take,
@@ -29,29 +29,62 @@ namespace BiblioGo.Infrastructure.Repositories
         {
             await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
 
-            var books = ApplyCatalogFilters(context.Books.AsNoTracking(), genre, year);
+            var books = ApplyCatalogFilters(context.Books.AsNoTracking(), context.BookCopies, filter);
 
             IOrderedQueryable<Book> sorted = sortBy switch
             {
                 CatalogSortBy.Author => books.OrderBy(book => book.Author).ThenBy(book => book.Title),
+                CatalogSortBy.AuthorDescending => books.OrderByDescending(book => book.Author).ThenBy(book => book.Title),
+                CatalogSortBy.TitleDescending => books.OrderByDescending(book => book.Title).ThenBy(book => book.Author),
+                CatalogSortBy.Genre => books.OrderBy(book => book.Genre).ThenBy(book => book.Title),
+                CatalogSortBy.GenreDescending => books.OrderByDescending(book => book.Genre).ThenBy(book => book.Title),
                 CatalogSortBy.YearNewest => books.OrderByDescending(book => book.Year).ThenBy(book => book.Title),
                 CatalogSortBy.YearOldest => books.OrderBy(book => book.Year).ThenBy(book => book.Title),
                 _ => books.OrderBy(book => book.Title).ThenBy(book => book.Author)
             };
 
-            return await sorted
+            var page = await sorted
                 .ThenBy(book => book.Id)
                 .Skip(skip)
                 .Take(take)
                 .ToListAsync(cancellationToken);
+
+            var bookIds = page.Select(book => book.Id).ToList();
+            var libraryNames = await context.BookCopies
+                .AsNoTracking()
+                .Where(copy => bookIds.Contains(copy.BookId)
+                    && copy.Status != BookCopyStatus.WrittenOff
+                    && copy.Library.IsActive)
+                .Select(copy => new { copy.BookId, copy.Library.Name })
+                .Distinct()
+                .ToListAsync(cancellationToken);
+
+            var librariesByBook = libraryNames
+                .GroupBy(item => item.BookId)
+                .ToDictionary(
+                    group => group.Key,
+                    group => string.Join(", ", group.Select(item => item.Name).OrderBy(name => name, StringComparer.CurrentCulture)));
+
+            return page
+                .Select(book => new CatalogBookDto
+                {
+                    Id = book.Id,
+                    Title = book.Title,
+                    Author = book.Author,
+                    Genre = book.Genre,
+                    Year = book.Year,
+                    Description = book.Description,
+                    Libraries = librariesByBook.GetValueOrDefault(book.Id, string.Empty)
+                })
+                .ToList();
         }
 
         // Use case 1: кількість книг під фільтрами
-        public async Task<int> CountCatalogAsync(string? genre, int? year, CancellationToken cancellationToken = default)
+        public async Task<int> CountCatalogAsync(CatalogFilter filter, CancellationToken cancellationToken = default)
         {
             await using var context = await _contextFactory.CreateDbContextAsync(cancellationToken);
 
-            return await ApplyCatalogFilters(context.Books, genre, year).CountAsync(cancellationToken);
+            return await ApplyCatalogFilters(context.Books, context.BookCopies, filter).CountAsync(cancellationToken);
         }
 
         // Use case 1: різні жанри для випадайки
@@ -297,23 +330,44 @@ namespace BiblioGo.Infrastructure.Repositories
             return deletedRows > 0;
         }
 
-        private static IQueryable<Book> ApplyCatalogFilters(IQueryable<Book> books, string? genre, int? year)
+        private static IQueryable<Book> ApplyCatalogFilters(IQueryable<Book> books, IQueryable<BookCopy> copies, CatalogFilter filter)
         {
-            if (genre is not null)
+            if (filter.Genre is not null)
             {
-                var genrePattern = EscapeLikePattern(genre);
+                var genrePattern = EscapeLikePattern(filter.Genre);
                 books = books.Where(book => EF.Functions.ILike(book.Genre, genrePattern));
             }
 
-            if (year is not null)
+            if (filter.Year is not null)
             {
-                books = books.Where(book => book.Year == year);
+                books = books.Where(book => book.Year == filter.Year);
+            }
+
+            // Пошук — входження підрядка без урахування регістру (PostgreSQL ILIKE) у вибраному полі
+            if (filter.SearchText is not null)
+            {
+                var pattern = $"%{EscapeLikePattern(filter.SearchText)}%";
+                books = filter.SearchField switch
+                {
+                    CatalogSearchField.Author => books.Where(book => EF.Functions.ILike(book.Author, pattern)),
+                    CatalogSearchField.Description => books.Where(book => EF.Functions.ILike(book.Description, pattern)),
+                    _ => books.Where(book => EF.Functions.ILike(book.Title, pattern))
+                };
+            }
+
+            // Філія: лишаємо книги, які мають у ній хоча б один не списаний примірник
+            if (filter.LibraryId is not null)
+            {
+                var libraryId = filter.LibraryId.Value;
+                books = books.Where(book => copies.Any(copy =>
+                    copy.BookId == book.Id
+                    && copy.LibraryId == libraryId
+                    && copy.Status != BookCopyStatus.WrittenOff));
             }
 
             return books;
         }
 
-        // Екранування спецсимволів LIKE, щоб '%' та '_' у назві чи імені автора шукались як звичайні символи
         private static string EscapeLikePattern(string value)
         {
             return value

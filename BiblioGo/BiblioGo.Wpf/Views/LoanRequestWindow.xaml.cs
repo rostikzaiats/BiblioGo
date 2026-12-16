@@ -23,6 +23,9 @@ namespace BiblioGo.Wpf.Views
             InitializeComponent();
         }
 
+        // Книга, обрана в каталозі (іконка «Взяти книгу»): одразу підставляємо її у випадайку
+        public int? BookId { get; set; }
+
         private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
             CreateLoanRequestButton.IsEnabled = false;
@@ -56,6 +59,12 @@ namespace BiblioGo.Wpf.Views
             BookComboBox.ItemsSource = booksResult.Value;
             LibraryComboBox.ItemsSource = librariesResult.Value;
             StatusTextBlock.Text = string.Empty;
+
+            if (BookId is int bookId)
+            {
+                BookComboBox.SelectedValue = bookId;
+                LibraryComboBox.Focus();
+            }
             CreateLoanRequestButton.IsEnabled = true;
         }
 
