@@ -154,12 +154,6 @@ namespace BiblioGo.Infrastructure.Repositories
             await transaction.CommitAsync(cancellationToken);
             return true;
         }
-
-        public Task UpdateAsync(Loan loan)
-        {
-            throw new NotImplementedException();
-        }
-
         // Use case 7: сторінка журналу філії. Сортування має другий ключ (Id), щоб порядок між сторінками був стабільним
         public async Task<IReadOnlyList<Loan>> GetJournalPageAsync(
             int libraryId,

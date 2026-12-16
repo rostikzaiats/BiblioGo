@@ -30,10 +30,6 @@ namespace BiblioGo.Application.Interfaces
         // Каталог, «Книги, доступні в бібліотеці»: книги, які можна взяти у філії зараз (те саме правило вільного
         // примірника, що й у GetLoanableByBookAsync), з кількістю вільних примірників. Існування філії перевіряє сервіс
         Task<IReadOnlyList<LibraryBookDto>> GetAvailableBooksInLibraryAsync(int libraryId, CancellationToken cancellationToken = default);
-
-        // UC 6: зберегти зміни примірника (статус)
-        Task UpdateAsync(BookCopy bookCopy);
-
         // UC 6: змінити статус примірника; false, якщо такого примірника немає
         Task<bool> SetStatusAsync(int bookCopyId, BookCopyStatus status, CancellationToken cancellationToken = default);
 

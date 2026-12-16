@@ -25,10 +25,6 @@ namespace BiblioGo.Application.Interfaces
         // UC 5: в одній транзакції позика Issued -> Returned (дата повернення) і примірник Issued -> Available.
         // false — якщо за цей час стан позики або примірника змінився (нічого не збережено)
         Task<bool> ReturnAsync(int loanId, int bookCopyId, DateTime returnDate, CancellationToken cancellationToken = default);
-
-        // UC 4, 5: зберегти зміни існуючої позики (статус, дати)
-        Task UpdateAsync(Loan loan);
-
         // UC 7 (Бібліотекар): сторінка журналу позик філії (разом із читачем, книгою та примірником), нові першими.
         // issuedFrom — включно, issuedTo — виключно (обидва UTC, фільтр за датою оформлення), skip/take — пагінація
         Task<IReadOnlyList<Loan>> GetJournalPageAsync(int libraryId, LoanStatus? status, DateTime? issuedFrom, DateTime? issuedTo, int skip, int take, CancellationToken cancellationToken = default);

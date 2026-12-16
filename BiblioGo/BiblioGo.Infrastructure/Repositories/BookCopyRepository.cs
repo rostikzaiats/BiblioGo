@@ -142,12 +142,6 @@ namespace BiblioGo.Infrastructure.Repositories
 
             return copies;
         }
-
-        public Task UpdateAsync(BookCopy bookCopy)
-        {
-            throw new NotImplementedException();
-        }
-
         // UC 5: кількість примірників книги за статусами (статуси без примірників у результат не потрапляють)
         public async Task<IReadOnlyDictionary<BookCopyStatus, int>> CountByStatusAsync(int bookId, int? libraryId, CancellationToken cancellationToken = default)
         {
